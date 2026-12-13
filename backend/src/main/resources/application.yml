@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: planit-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/planit}
+    username: ${DB_USERNAME:planit}
+    password: ${DB_PASSWORD:planit}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # db/migration : schéma ; db/demo : jeu de données de démo chargé au démarrage.
+    # Pour démarrer sans données de démo : FLYWAY_LOCATIONS=classpath:db/migration
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+planit:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

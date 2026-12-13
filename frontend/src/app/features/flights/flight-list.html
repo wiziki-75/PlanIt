@@ -1,0 +1,72 @@
+<app-page-header title="Vols" subtitle="Planning des vols à venir" />
+
+@if (flights.loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (flights.failed()) {
+  <app-empty-state icon="cloud_off" message="Les vols n'ont pas pu être chargés." />
+} @else if (!flights.data()?.length) {
+  <app-empty-state icon="flight" message="Aucun vol planifié." />
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="flights.data() ?? []">
+      <ng-container matColumnDef="flightNumber">
+        <th mat-header-cell *matHeaderCellDef>Vol</th>
+        <td mat-cell *matCellDef="let flight"><strong>{{ flight.flightNumber }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="route">
+        <th mat-header-cell *matHeaderCellDef>Trajet</th>
+        <td mat-cell *matCellDef="let flight">
+          {{ flight.departureAirport.iataCode }} → {{ flight.arrivalAirport.iataCode }}
+          <div class="muted">{{ flight.departureAirport.city }} → {{ flight.arrivalAirport.city }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="departure">
+        <th mat-header-cell *matHeaderCellDef>Départ</th>
+        <td mat-cell *matCellDef="let flight">{{ flight.scheduledDeparture | date: 'EEE d MMM, HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="arrival">
+        <th mat-header-cell *matHeaderCellDef>Arrivée</th>
+        <td mat-cell *matCellDef="let flight">{{ flight.scheduledArrival | date: 'EEE d MMM, HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="aircraft">
+        <th mat-header-cell *matHeaderCellDef>Avion</th>
+        <td mat-cell *matCellDef="let flight">
+          @if (flight.aircraft) {
+            {{ flight.aircraft.registration }}
+            <div class="muted">{{ flight.aircraft.model }}</div>
+          } @else {
+            <span class="muted">Non affecté</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="crew">
+        <th mat-header-cell *matHeaderCellDef>Équipage</th>
+        <td mat-cell *matCellDef="let flight">
+          @if (flight.captain) {
+            {{ flight.captain.fullName }}
+            @if (flight.firstOfficer) {
+              <div class="muted">{{ flight.firstOfficer.fullName }}</div>
+            }
+          } @else {
+            <span class="muted">Non affecté</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Statut</th>
+        <td mat-cell *matCellDef="let flight">
+          <app-status-badge [label]="status(flight).label" [tone]="status(flight).tone" />
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+}
