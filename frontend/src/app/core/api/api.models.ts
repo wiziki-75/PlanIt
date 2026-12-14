@@ -43,6 +43,19 @@ export interface Flight {
   status: FlightStatus;
 }
 
+export type UserRole = 'ADMIN' | 'PLANNER' | 'PILOT';
+
+/** Utilisateur connecté (GET /api/me) : identité Keycloak et profils PlanIt reliés par l'e-mail. */
+export interface Me {
+  username: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  roles: UserRole[];
+  userId: number | null;
+  pilotId: number | null;
+}
+
 /** Format d'erreur de l'API (RFC 9457 Problem Details). */
 export interface ProblemDetail {
   type?: string;

@@ -1,0 +1,25 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './auth.service';
+
+/** Pages réservées aux utilisateurs connectés : sinon, page de connexion, puis retour sur la page demandée. */
+export const authGuard: CanActivateFn = (_route, state) => {
+  if (inject(AuthService).authenticated()) {
+    return true;
+  }
+  const queryParams = state.url && state.url !== '/' ? { redirect: state.url } : {};
+  return inject(Router).createUrlTree(['/login'], { queryParams });
+};
+
+/** Pages de connexion et d'inscription : inutiles si l'utilisateur est déjà connecté. */
+export const anonymousGuard: CanActivateFn = () =>
+  inject(AuthService).authenticated() ? inject(Router).createUrlTree(['/']) : true;
+
+/** Pages réservées aux comptes qui ont un rôle PlanIt : un compte tout juste inscrit attend sa validation. */
+export const appRoleGuard: CanActivateFn = () =>
+  inject(AuthService).hasAppRole() ? true : inject(Router).createUrlTree(['/pending']);
+
+/** Page d'accueil : le planning si l'utilisateur est connecté, sinon la page de connexion. */
+export function homeRedirect(): string {
+  return inject(AuthService).authenticated() ? '/flights' : '/login';
+}
