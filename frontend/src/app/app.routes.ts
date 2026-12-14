@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/airports/airport-list').then((m) => m.AirportList),
   },
   {
+    path: 'profile',
+    title: 'Mon profil · PlanIt',
+    loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+  },
+  {
     path: '**',
     title: 'Page introuvable · PlanIt',
     loadComponent: () => import('./layout/not-found/not-found').then((m) => m.NotFound),
