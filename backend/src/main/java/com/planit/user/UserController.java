@@ -44,22 +44,15 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a user", description = "The password is hashed with BCrypt and never returned.")
+    @Operation(summary = "Create a user", description = "No password: sign-in and passwords are managed by Keycloak.")
     public UserDto create(@Valid @RequestBody UserRequest request) {
         return service.create(request);
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update a user", description = "The password field is ignored: use PUT /api/users/{id}/password.")
+    @Operation(summary = "Update a user")
     public UserDto update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return service.update(id, request);
-    }
-
-    @PutMapping("/{id}/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Change a user's password")
-    public void changePassword(@PathVariable Long id, @Valid @RequestBody PasswordChangeRequest request) {
-        service.changePassword(id, request);
     }
 
     @DeleteMapping("/{id}")

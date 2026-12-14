@@ -26,10 +26,6 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    /** Hash BCrypt : le mot de passe en clair n'est jamais stocké. */
-    @Column(name = "password_hash", nullable = false)
-    private String passwordHash;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
@@ -37,11 +33,10 @@ public class User {
     protected User() {
     }
 
-    public User(String lastName, String firstName, String email, String passwordHash, UserRole role) {
+    public User(String lastName, String firstName, String email, UserRole role) {
         this.lastName = lastName;
         this.firstName = firstName;
         this.email = email;
-        this.passwordHash = passwordHash;
         this.role = role;
     }
 
@@ -50,10 +45,6 @@ public class User {
         this.firstName = firstName;
         this.email = email;
         this.role = role;
-    }
-
-    public void changePasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
     }
 
     public String getFullName() {
@@ -74,10 +65,6 @@ public class User {
 
     public String getEmail() {
         return email;
-    }
-
-    public String getPasswordHash() {
-        return passwordHash;
     }
 
     public UserRole getRole() {

@@ -7,7 +7,6 @@ import com.planit.common.ConflictException;
 import com.planit.common.ResourceNotFoundException;
 import com.planit.pilot.PilotRepository;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,12 +16,10 @@ public class UserService {
 
     private final UserRepository repository;
     private final PilotRepository pilotRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository repository, PilotRepository pilotRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository repository, PilotRepository pilotRepository) {
         this.repository = repository;
         this.pilotRepository = pilotRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     public List<UserDto> findAll(UserRole role) {
@@ -41,14 +38,10 @@ public class UserService {
 
     @Transactional
     public UserDto create(UserRequest request) {
-        if (request.password() == null || request.password().isBlank()) {
-            throw new BusinessRuleException("A password is required to create a user");
-        }
         if (repository.existsByEmailIgnoreCase(request.email())) {
             throw new ConflictException("A user with email %s already exists".formatted(request.email()));
         }
-        User user = new User(request.lastName(), request.firstName(), normalize(request.email()),
-                passwordEncoder.encode(request.password()), request.role());
+        User user = new User(request.lastName(), request.firstName(), normalize(request.email()), request.role());
         return UserDto.from(repository.save(user));
     }
 
@@ -63,11 +56,6 @@ public class UserService {
         }
         user.update(request.lastName(), request.firstName(), normalize(request.email()), request.role());
         return UserDto.from(user);
-    }
-
-    @Transactional
-    public void changePassword(Long id, PasswordChangeRequest request) {
-        getEntity(id).changePasswordHash(passwordEncoder.encode(request.password()));
     }
 
     @Transactional

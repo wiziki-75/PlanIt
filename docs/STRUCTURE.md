@@ -128,7 +128,6 @@ Pourquoi un DTO ? L'entité reflète la base ; le DTO reflète ce dont le front 
 ### `config/`
 
 - [OpenApiConfig](../backend/src/main/java/com/planit/config/OpenApiConfig.java) configure la documentation, visible sur http://localhost:8080/swagger-ui.html (JSON : `/api-docs`, YAML : `/api-docs.yaml`). Les réponses d'erreur 400/404/409/422/500 y sont ajoutées automatiquement à chaque endpoint ; il suffit d'annoter les contrôleurs avec `@Operation` et les DTO avec `@Schema`.
-- [PasswordConfig](../backend/src/main/java/com/planit/config/PasswordConfig.java) fournit le hachage BCrypt des mots de passe : l'API ne stocke ni ne renvoie jamais un mot de passe en clair.
 
 ### Base de données : Flyway
 
