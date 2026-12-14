@@ -28,16 +28,16 @@ export const routes: Routes = [
         title: 'Compte en attente · PlanIt',
         loadComponent: () => import('./features/auth/pending-access').then((m) => m.PendingAccess),
       },
-      {
-        path: 'account',
-        title: 'Mon compte · PlanIt',
-        loadComponent: () => import('./features/account/account').then((m) => m.Account),
-      },
       // Pages métier : réservées aux comptes ayant un rôle PlanIt.
       {
         path: '',
         canActivateChild: [appRoleGuard],
         children: [
+          {
+            path: 'profile',
+            title: 'Mon profil · PlanIt',
+            loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+          },
           {
             path: 'flights',
             title: 'Vols · PlanIt',

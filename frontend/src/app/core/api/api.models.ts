@@ -2,6 +2,7 @@
 
 export type AircraftStatus = 'AVAILABLE' | 'IN_MAINTENANCE' | 'OUT_OF_SERVICE';
 export type PilotRank = 'CAPTAIN' | 'FIRST_OFFICER';
+export type UserRole = 'ADMIN' | 'PLANNER' | 'PILOT';
 export type FlightStatus = 'SCHEDULED' | 'DELAYED' | 'BOARDING' | 'DEPARTED' | 'ARRIVED' | 'CANCELLED';
 
 export interface Airport {
@@ -43,7 +44,33 @@ export interface Flight {
   status: FlightStatus;
 }
 
-export type UserRole = 'ADMIN' | 'PLANNER' | 'PILOT';
+/** Bloc réservé au pilote dans le profil (lecture seule). Dates au format ISO AAAA-MM-JJ. */
+export interface PilotProfile {
+  birthDate: string;
+  rank: PilotRank;
+  medicalExpiryDate: string;
+  flightHours: number;
+  /** Types d'avion sur lesquels le pilote est qualifié (ex. « A320 »). */
+  qualifications: string[];
+}
+
+/** Profil de l'utilisateur connecté (GET /api/me/profile). */
+export interface UserProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  /** Géré par Keycloak : lecture seule. */
+  email: string;
+  role: UserRole;
+  /** Présent seulement si l'utilisateur est un pilote. */
+  pilot: PilotProfile | null;
+}
+
+/** Champs modifiables du profil (PUT /api/me/profile). */
+export interface UpdateProfileRequest {
+  firstName: string;
+  lastName: string;
+}
 
 /** Utilisateur connecté (GET /api/me) : identité Keycloak et profils PlanIt reliés par l'e-mail. */
 export interface Me {
