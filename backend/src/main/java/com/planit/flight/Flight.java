@@ -1,5 +1,6 @@
 package com.planit.flight;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import com.planit.aircraft.Aircraft;
@@ -52,6 +53,9 @@ public class Flight {
     @JoinColumn(name = "first_officer_id")
     private Pilot firstOfficer;
 
+    @Column(name = "delay_minutes", nullable = false)
+    private int delayMinutes;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private FlightStatus status;
@@ -67,6 +71,38 @@ public class Flight {
         this.scheduledDeparture = scheduledDeparture;
         this.scheduledArrival = scheduledArrival;
         this.status = status;
+    }
+
+    public void update(String flightNumber, Airport departureAirport, Airport arrivalAirport,
+                       Instant scheduledDeparture, Instant scheduledArrival, Aircraft aircraft, Pilot captain,
+                       Pilot firstOfficer, FlightStatus status, int delayMinutes) {
+        this.flightNumber = flightNumber;
+        this.departureAirport = departureAirport;
+        this.arrivalAirport = arrivalAirport;
+        this.scheduledDeparture = scheduledDeparture;
+        this.scheduledArrival = scheduledArrival;
+        this.aircraft = aircraft;
+        this.captain = captain;
+        this.firstOfficer = firstOfficer;
+        changeStatus(status, delayMinutes);
+    }
+
+    public void changeStatus(FlightStatus status, int delayMinutes) {
+        this.status = status;
+        this.delayMinutes = delayMinutes;
+    }
+
+    public boolean isCrewMember(Pilot pilot) {
+        return (captain != null && captain.getId().equals(pilot.getId()))
+                || (firstOfficer != null && firstOfficer.getId().equals(pilot.getId()));
+    }
+
+    public Instant getEstimatedDeparture() {
+        return scheduledDeparture.plus(Duration.ofMinutes(delayMinutes));
+    }
+
+    public Instant getEstimatedArrival() {
+        return scheduledArrival.plus(Duration.ofMinutes(delayMinutes));
     }
 
     public Long getId() {
@@ -103,6 +139,10 @@ public class Flight {
 
     public Pilot getFirstOfficer() {
         return firstOfficer;
+    }
+
+    public int getDelayMinutes() {
+        return delayMinutes;
     }
 
     public FlightStatus getStatus() {

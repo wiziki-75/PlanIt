@@ -84,6 +84,14 @@ Le vocabulaire métier en anglais :
 | Officier pilote de ligne (copilote) | `FIRST_OFFICER` |
 | Aéroport | `Airport` |
 | Équipage | `crew` |
+| Utilisateur | `User` (table `app_user`) |
+| Type d'avion | `AircraftType` |
+| Qualification (pilote sur un type) | `qualification` |
+| Maintenance | `Maintenance` |
+| Demande d'un pilote | `CrewRequest` |
+| Tarif / classe | `Fare` / `CabinClass` |
+| Retard | `delayMinutes` |
+| Visite médicale (fin de validité) | `medicalExpiryDate` |
 
 ### Organisation du code
 
@@ -94,7 +102,8 @@ backend/src/main/java/com/planit/
   <domaine>/            airport, aircraft, pilot, flight : une feature = un package
     Entity, Repository, Service, Controller, Dto
   common/               exceptions et gestion globale des erreurs (format Problem Details, RFC 9457)
-  config/               CORS, OpenAPI
+  config/               OpenAPI, hachage des mots de passe
+  security/             authentification Keycloak (JWT), droits par rôle, CORS, utilisateur connecté
 backend/src/main/resources/db/
   migration/            schéma (V1__..., V2__...) : on ne modifie jamais une migration déjà partagée, on en ajoute une
   demo/                 jeu de données de démo (R__demo_data.sql), rejoué s'il est modifié
@@ -108,7 +117,7 @@ frontend/src/app/
 
 ### Erreurs
 
-- **API** : toute erreur est renvoyée au format Problem Details (`title`, `detail`, `status`), voir [GlobalExceptionHandler](backend/src/main/java/com/planit/common/GlobalExceptionHandler.java). Pour un 404, lever `ResourceNotFoundException`.
+- **API** : toute erreur est renvoyée au format Problem Details (`title`, `detail`, `status`), voir [GlobalExceptionHandler](backend/src/main/java/com/planit/common/GlobalExceptionHandler.java). Pour un 404, lever `ResourceNotFoundException` ; pour un conflit (409), `ConflictException` ; pour une règle métier non respectée (422), `BusinessRuleException`.
 - **Front** : chaque erreur HTTP est affichée dans une notification par [httpErrorInterceptor](frontend/src/app/core/error/http-error.interceptor.ts). Les autres erreurs passent par [GlobalErrorHandler](frontend/src/app/core/error/global-error-handler.ts). Un composant n'a pas à afficher lui-même le message d'erreur.
 
 ### Git
@@ -170,4 +179,28 @@ Utilisateurs Keycloak de démo (realm `planit`) :
 | `planner.demo` | `planner` | `planner` |
 | `claire.martin` | `pilot` | `pilot` |
 
-> Keycloak est prêt (realm, client `planit-frontend`, rôles), mais l'API et le front ne demandent pas encore de connexion : ce sera l'objet d'une US dédiée.
+Ces comptes sont reliés aux utilisateurs PlanIt de la base par leur adresse e-mail (le mot de passe `planit` de la base n'est pas utilisé pour se connecter).
+
+### Connexion et inscription
+
+**Tout le site exige une connexion.** http://localhost:4200 ouvre la page **Connexion** de PlanIt (`/login`), avec un lien vers **Créer un compte** (`/register`). Une autre page demandée sans session renvoie aussi vers `/login`, puis sur cette page après la connexion. La session est gardée dans le navigateur (rechargement, onglets) jusqu'à la déconnexion.
+
+Les comptes restent gérés par Keycloak : le formulaire de connexion envoie l'identifiant et le mot de passe à Keycloak, et l'inscription passe par l'API (`POST /api/auth/register`, publique), qui crée le compte dans Keycloak.
+
+Un compte créé par inscription n'a **aucun rôle** : il voit une page « Compte en attente » jusqu'à ce qu'un administrateur lui attribue un rôle dans la console Keycloak (realm `planit` → *Users* → l'utilisateur → *Role mapping* → *Assign role*), puis l'utilisateur se reconnecte. Pour qu'il soit aussi relié aux données PlanIt (profil pilote…), créer un utilisateur avec **la même adresse e-mail** via `POST /api/users`.
+
+### Authentification de l'API
+
+L'API est protégée par Keycloak : chaque appel à `/api/**` doit envoyer un jeton d'accès (`Authorization: Bearer <jeton>`), sinon il reçoit un **401**. Un rôle insuffisant donne un **403**. Le front ajoute ce jeton automatiquement.
+
+| Rôle | Droits |
+|---|---|
+| sans jeton | Uniquement l'inscription (`POST /api/auth/register`) |
+| aucun (compte tout juste inscrit) | Uniquement `GET /api/me` |
+| `pilot` | Lecture ; création et annulation de **ses** demandes (congés, vols) |
+| `planner` | Lecture et écriture, validation des demandes |
+| `admin` | Tout, y compris la gestion des utilisateurs (`/api/users`) |
+
+Pour tester dans Swagger UI : bouton **Authorize**, garder le client `planit-swagger`, puis se connecter avec un compte ci-dessus. `GET /api/me` renvoie l'utilisateur connecté.
+
+> Le realm n'est importé que si Keycloak ne le connaît pas encore. Après une modification de [realm-planit.json](keycloak/realm-planit.json) (par exemple l'ajout des clients `planit-swagger` ou `planit-backend`), recréer le conteneur : `docker compose up -d --force-recreate keycloak`. Les comptes créés depuis sont perdus.

@@ -1,10 +1,37 @@
 package com.planit.pilot;
 
-public record PilotDto(Long id, String licenseNumber, String firstName, String lastName,
-                       PilotRank rank, String email) {
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+
+import com.planit.aircrafttype.AircraftTypeDto;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(name = "Pilot")
+public record PilotDto(
+        Long id,
+        Long userId,
+        String licenseNumber,
+        @Schema(description = "From the linked user") String firstName,
+        @Schema(description = "From the linked user") String lastName,
+        @Schema(description = "From the linked user") String email,
+        LocalDate birthDate,
+        PilotRank rank,
+        LocalDate medicalExpiryDate,
+        @Schema(description = "True if the medical certificate is valid today") boolean medicalValid,
+        BigDecimal flightHours,
+        @Schema(description = "Aircraft types the pilot is qualified on") List<AircraftTypeDto.Summary> qualifications) {
 
     public static PilotDto from(Pilot pilot) {
-        return new PilotDto(pilot.getId(), pilot.getLicenseNumber(), pilot.getFirstName(),
-                pilot.getLastName(), pilot.getRank(), pilot.getEmail());
+        var user = pilot.getUser();
+        List<AircraftTypeDto.Summary> qualifications = pilot.getQualifications().stream()
+                .map(AircraftTypeDto.Summary::from)
+                .sorted(Comparator.comparing(AircraftTypeDto.Summary::name))
+                .toList();
+        return new PilotDto(pilot.getId(), user.getId(), pilot.getLicenseNumber(), user.getFirstName(),
+                user.getLastName(), user.getEmail(), pilot.getBirthDate(), pilot.getRank(),
+                pilot.getMedicalExpiryDate(), pilot.isMedicallyFitOn(LocalDate.now()), pilot.getFlightHours(),
+                qualifications);
     }
 }

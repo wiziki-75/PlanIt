@@ -13,6 +13,14 @@ spring:
     # db/migration : schéma ; db/demo : jeu de données de démo chargé au démarrage.
     # Pour démarrer sans données de démo : FLYWAY_LOCATIONS=classpath:db/migration
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Émetteur attendu dans les jetons (claim « iss ») : l'URL de Keycloak vue par le navigateur.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/planit}
+          # Clés publiques de Keycloak, vues par l'API. Sous Docker : http://keycloak:8180/...
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/planit/protocol/openid-connect/certs}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -20,12 +28,23 @@ server:
 planit:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  # Inscription : création des comptes par l'API d'administration de Keycloak (client planit-backend).
+  keycloak:
+    url: ${KEYCLOAK_URL:http://localhost:8180}
+    realm: planit
+    admin-client-id: planit-backend
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:planit-backend-dev-secret}
 
 springdoc:
   api-docs:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    # Bouton « Authorize » : connexion Keycloak avec le client planit-swagger (PKCE)
+    oauth:
+      client-id: planit-swagger
+      use-pkce-with-authorization-code-grant: true
+      scopes: openid
 
 management:
   endpoints:

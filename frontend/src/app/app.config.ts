@@ -11,6 +11,7 @@ import {
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { profileMockInterceptor } from './core/api/mock/profile-mock.interceptor';
+import { authInterceptor } from './core/auth/auth.interceptor';
 import { GlobalErrorHandler } from './core/error/global-error-handler';
 import { httpErrorInterceptor } from './core/error/http-error.interceptor';
 
@@ -25,6 +26,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(
       withInterceptors([
+        authInterceptor,
         httpErrorInterceptor,
         ...(USE_PROFILE_MOCK && isDevMode() ? [profileMockInterceptor] : []),
       ]),

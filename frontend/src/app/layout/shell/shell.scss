@@ -10,14 +10,9 @@
   position: relative;
   z-index: 2;
 
-  button,
-  a[mat-icon-button] {
+  button {
     color: inherit;
   }
-}
-
-.spacer {
-  flex: 1;
 }
 
 .brand {
@@ -28,6 +23,31 @@
   color: inherit;
   text-decoration: none;
   font: var(--mat-sys-title-large);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  color: inherit;
+
+  mat-icon {
+    margin-right: 4px;
+  }
+}
+
+.user-role {
+  margin-left: 4px;
+  opacity: 0.8;
+  font-weight: normal;
+}
+
+@media (max-width: 600px) {
+  .user-name,
+  .user-role {
+    display: none;
+  }
 }
 
 .container {

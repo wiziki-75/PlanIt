@@ -43,6 +43,7 @@ export interface Flight {
   firstOfficer: { id: number; fullName: string } | null;
   status: FlightStatus;
 }
+
 /** Bloc réservé au pilote dans le profil (lecture seule). Dates au format ISO AAAA-MM-JJ. */
 export interface PilotProfile {
   birthDate: string;
@@ -70,6 +71,18 @@ export interface UpdateProfileRequest {
   firstName: string;
   lastName: string;
 }
+
+/** Utilisateur connecté (GET /api/me) : identité Keycloak et profils PlanIt reliés par l'e-mail. */
+export interface Me {
+  username: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  roles: UserRole[];
+  userId: number | null;
+  pilotId: number | null;
+}
+
 /** Format d'erreur de l'API (RFC 9457 Problem Details). */
 export interface ProblemDetail {
   type?: string;

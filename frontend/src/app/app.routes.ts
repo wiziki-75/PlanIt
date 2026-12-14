@@ -1,35 +1,75 @@
 import { Routes } from '@angular/router';
+import { anonymousGuard, appRoleGuard, authGuard, homeRedirect } from './core/auth/auth.guards';
+import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'flights' },
+  // Accueil : le planning si l'utilisateur est connecté, sinon la page de connexion.
+  { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
-    path: 'flights',
-    title: 'Vols · PlanIt',
-    loadComponent: () => import('./features/flights/flight-list').then((m) => m.FlightList),
+    path: 'login',
+    title: 'Connexion · PlanIt',
+    canActivate: [anonymousGuard],
+    loadComponent: () => import('./features/auth/login').then((m) => m.Login),
   },
   {
-    path: 'aircraft',
-    title: 'Flotte · PlanIt',
-    loadComponent: () => import('./features/aircraft/aircraft-list').then((m) => m.AircraftList),
+    path: 'register',
+    title: 'Créer un compte · PlanIt',
+    canActivate: [anonymousGuard],
+    loadComponent: () => import('./features/auth/register').then((m) => m.Register),
   },
+  // Tout le reste exige une connexion et s'affiche dans le layout de l'application.
   {
-    path: 'pilots',
-    title: 'Pilotes · PlanIt',
-    loadComponent: () => import('./features/pilots/pilot-list').then((m) => m.PilotList),
-  },
-  {
-    path: 'airports',
-    title: 'Aéroports · PlanIt',
-    loadComponent: () => import('./features/airports/airport-list').then((m) => m.AirportList),
-  },
-  {
-    path: 'profile',
-    title: 'Mon profil · PlanIt',
-    loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
-  },
-  {
-    path: '**',
-    title: 'Page introuvable · PlanIt',
-    loadComponent: () => import('./layout/not-found/not-found').then((m) => m.NotFound),
+    path: '',
+    component: Shell,
+    canActivateChild: [authGuard],
+    children: [
+      {
+        path: 'pending',
+        title: 'Compte en attente · PlanIt',
+        loadComponent: () => import('./features/auth/pending-access').then((m) => m.PendingAccess),
+      },
+      {
+        path: 'account',
+        title: 'Mon compte · PlanIt',
+        loadComponent: () => import('./features/account/account').then((m) => m.Account),
+      },
+      {
+        path: 'profile',
+        title: 'Mon profil · PlanIt',
+        loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+      },
+      // Pages métier : réservées aux comptes ayant un rôle PlanIt.
+      {
+        path: '',
+        canActivateChild: [appRoleGuard],
+        children: [
+          {
+            path: 'flights',
+            title: 'Vols · PlanIt',
+            loadComponent: () => import('./features/flights/flight-list').then((m) => m.FlightList),
+          },
+          {
+            path: 'aircraft',
+            title: 'Flotte · PlanIt',
+            loadComponent: () => import('./features/aircraft/aircraft-list').then((m) => m.AircraftList),
+          },
+          {
+            path: 'pilots',
+            title: 'Pilotes · PlanIt',
+            loadComponent: () => import('./features/pilots/pilot-list').then((m) => m.PilotList),
+          },
+          {
+            path: 'airports',
+            title: 'Aéroports · PlanIt',
+            loadComponent: () => import('./features/airports/airport-list').then((m) => m.AirportList),
+          },
+        ],
+      },
+      {
+        path: '**',
+        title: 'Page introuvable · PlanIt',
+        loadComponent: () => import('./layout/not-found/not-found').then((m) => m.NotFound),
+      },
+    ],
   },
 ];
