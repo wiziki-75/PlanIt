@@ -16,15 +16,16 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
 
 /**
  * Vérifie les endpoints d'écriture et les règles métier, sur le jeu de démo.
@@ -32,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
-@AutoConfigureMockMvc
 @Transactional
 class BusinessRulesIntegrationTests {
 
@@ -45,7 +45,15 @@ class BusinessRulesIntegrationTests {
     private static final String ARRIVAL = DAY + "T10:00:00Z";
 
     @Autowired
+    private WebApplicationContext context;
+
     private MockMvc mockMvc;
+
+    /** Par défaut, les requêtes sont envoyées par un administrateur. */
+    @BeforeEach
+    void authenticateAsAdmin() {
+        mockMvc = TestJwt.mockMvc(context, TestJwt.admin());
+    }
 
     @Test
     void createsAUserWithoutExposingItsPassword() throws Exception {

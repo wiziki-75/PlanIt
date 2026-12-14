@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Aircraft, Airport, Flight, Pilot } from './api.models';
+import { Aircraft, Airport, Flight, Me, Pilot } from './api.models';
 
 /** Accès à l'API REST. Les URLs sont relatives : /api est redirigé vers le backend (proxy ou nginx). */
 @Injectable({ providedIn: 'root' })
@@ -23,5 +23,9 @@ export class PlanitApi {
 
   airports(): Observable<Airport[]> {
     return this.http.get<Airport[]>(`${this.baseUrl}/airports`);
+  }
+
+  me(): Observable<Me> {
+    return this.http.get<Me>(`${this.baseUrl}/me`);
   }
 }

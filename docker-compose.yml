@@ -37,11 +37,18 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/planit
       DB_USERNAME: planit
       DB_PASSWORD: planit
+      # Jetons émis pour le navigateur (iss = localhost:8180) ; clés récupérées par le réseau Docker.
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/planit
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/planit/protocol/openid-connect/certs
+      # Inscription : création des comptes dans Keycloak
+      KEYCLOAK_URL: http://keycloak:8180
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak:
+        condition: service_started
 
   frontend:
     build: ./frontend

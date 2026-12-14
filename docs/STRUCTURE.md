@@ -32,7 +32,8 @@ Navigateur ──► Frontend (localhost:4200)
                   ▼
                PostgreSQL (localhost:5432)
 
-Keycloak (localhost:8180) : configuré, pas encore branché à l'application
+Keycloak (localhost:8180) : connecte l'utilisateur et lui donne un jeton ;
+                            l'API vérifie ce jeton à chaque appel
 ```
 
 - Le front ne parle **jamais** directement à la base : il passe toujours par l'API.
@@ -61,7 +62,8 @@ backend/
     │   │   ├── airport/       aéroports
     │   │   ├── user/          utilisateurs et rôles
     │   │   ├── common/        gestion des erreurs
-    │   │   └── config/        CORS, documentation OpenAPI, hachage des mots de passe
+    │   │   ├── security/      authentification Keycloak, droits par rôle, CORS
+    │   │   └── config/        documentation OpenAPI, hachage des mots de passe
     │   └── resources/
     │       ├── application.yml            configuration
     │       └── db/
@@ -125,7 +127,6 @@ Pourquoi un DTO ? L'entité reflète la base ; le DTO reflète ce dont le front 
 
 ### `config/`
 
-- [WebConfig](../backend/src/main/java/com/planit/config/WebConfig.java) autorise les appels du front (CORS).
 - [OpenApiConfig](../backend/src/main/java/com/planit/config/OpenApiConfig.java) configure la documentation, visible sur http://localhost:8080/swagger-ui.html (JSON : `/api-docs`, YAML : `/api-docs.yaml`). Les réponses d'erreur 400/404/409/422/500 y sont ajoutées automatiquement à chaque endpoint ; il suffit d'annoter les contrôleurs avec `@Operation` et les DTO avec `@Schema`.
 - [PasswordConfig](../backend/src/main/java/com/planit/config/PasswordConfig.java) fournit le hachage BCrypt des mots de passe : l'API ne stocke ni ne renvoie jamais un mot de passe en clair.
 
@@ -159,6 +160,7 @@ frontend/
         ├── app.routes.ts          les routes (URL → page)
         ├── core/                  services utilisés partout
         │   ├── api/                   appels à l'API + types TypeScript
+        │   ├── auth/                  connexion, inscription, jeton, gardes des routes
         │   ├── error/                 gestion globale des erreurs
         │   └── notification/          messages à l'utilisateur
         ├── layout/                structure de la page
@@ -170,6 +172,8 @@ frontend/
         │   ├── load.ts                chargement d'une donnée de l'API
         │   └── list-page.scss         styles communs des listes
         └── features/              une page par domaine
+            ├── auth/                  pages de connexion, d'inscription et compte en attente
+            ├── account/               mon compte
             ├── flights/
             ├── aircraft/
             ├── pilots/
@@ -184,6 +188,26 @@ frontend/
 | `layout/` | Ce qui entoure toutes les pages | Ajouter un lien de menu dans [shell.ts](../frontend/src/app/layout/shell/shell.ts) |
 | `shared/` | Composants et utilitaires réutilisables | Ne dépend d'aucune feature |
 | `features/` | Les écrans métier | Une feature ne dépend pas d'une autre feature |
+
+### Connexion (Keycloak)
+
+Les pages de connexion (`/login`) et d'inscription (`/register`) sont celles de PlanIt ([features/auth/](../frontend/src/app/features/auth/)), affichées sans la barre ni le menu. [AuthService](../frontend/src/app/core/auth/auth.service.ts) parle à Keycloak :
+
+- `login()` envoie l'identifiant et le mot de passe au client `planit-frontend` de Keycloak, qui renvoie les jetons ; la session est gardée dans le `localStorage` ;
+- `register()` appelle `POST /api/auth/register` (l'API crée le compte dans Keycloak), puis connecte l'utilisateur ;
+- `logout()` ferme la session, aussi dans Keycloak, et revient sur `/login` ;
+- les signaux `authenticated()`, `fullName()`, `roles()` et `hasRole('planner')` permettent d'adapter l'affichage ;
+- [authInterceptor](../frontend/src/app/core/auth/auth.interceptor.ts) ajoute le jeton à chaque appel `/api` et le renouvelle avant expiration.
+
+Les routes sont protégées par les gardes de [auth.guards.ts](../frontend/src/app/core/auth/auth.guards.ts) :
+
+| Garde | Effet |
+|---|---|
+| `authGuard` | Toutes les pages sauf `/login` et `/register` : visiteur → `/login?redirect=<page demandée>` |
+| `anonymousGuard` | `/login` et `/register` : un utilisateur déjà connecté va sur le planning |
+| `appRoleGuard` | Pages métier : compte sans rôle PlanIt → `/pending` |
+
+Une nouvelle page métier se déclare dans le groupe protégé par `appRoleGuard` de [app.routes.ts](../frontend/src/app/app.routes.ts). Dans les tests, `fakeAuthService()` ([auth.testing.ts](../frontend/src/app/core/auth/auth.testing.ts)) remplace Keycloak.
 
 ### Gestion des erreurs
 
@@ -219,9 +243,32 @@ Le code est en anglais ; l'interface est en français. Les valeurs de l'API (`SC
 [keycloak/realm-planit.json](../keycloak/realm-planit.json) est importé au démarrage de Keycloak. Il crée :
 
 - le realm `planit` ;
-- le client `planit-frontend` ;
+- le client `planit-frontend` (application web : connexion par identifiant et mot de passe) et le client `planit-swagger` (bouton Authorize de Swagger UI) ;
+- le client confidentiel `planit-backend`, dont le compte de service peut créer des utilisateurs (inscription). Son jeton doit porter la portée `kc-admin-api`, exigée par l'API d'administration de Keycloak 26 ;
 - les rôles `admin`, `planner` et `pilot` ;
 - les utilisateurs de démo (voir le README).
+
+### Comment l'API vérifie la connexion
+
+```
+Navigateur ──(1) se connecte──► Keycloak ──(2) jeton JWT──► Navigateur
+Navigateur ──(3) Authorization: Bearer <jeton>──► API ──(4) vérifie la signature
+                                                          avec les clés publiques de Keycloak
+```
+
+Tout est dans le package [security/](../backend/src/main/java/com/planit/security/) :
+
+| Fichier | Rôle |
+|---|---|
+| `SecurityConfig` | Droits par URL et par rôle, CORS, API sans session |
+| `KeycloakRoleConverter` | Lit les rôles du realm dans le jeton (`realm_access.roles`) et en fait `ROLE_ADMIN`, `ROLE_PLANNER`, `ROLE_PILOT` |
+| `CurrentUser` | L'utilisateur connecté, relié à l'utilisateur PlanIt (`app_user`) **par son e-mail** |
+| `MeController` | `GET /api/me` : identité, rôles, `userId` et `pilotId` de l'utilisateur connecté |
+| `RegistrationController` | `POST /api/auth/register`, public : crée le compte (sans rôle) avec `KeycloakAdminClient` ; 409 avec `field` si l'identifiant ou l'e-mail est déjà pris |
+
+- Une règle d'accès qui dépend des données (par exemple « un pilote ne modifie que ses demandes ») se vérifie dans le service, avec `CurrentUser`, en levant `AccessDeniedException` (403).
+- Deux URLs de Keycloak sont configurées ([application.yml](../backend/src/main/resources/application.yml)) : l'émetteur attendu dans le jeton (`KEYCLOAK_ISSUER_URI`, l'adresse vue par le navigateur, `localhost:8180`) et l'adresse des clés publiques (`KEYCLOAK_JWK_SET_URI`, `keycloak:8180` sous Docker).
+- Dans les tests, `TestJwt` fabrique des jetons simulés (`TestJwt.admin()`, `planner()`, `pilot()`) : Keycloak n'a pas besoin de tourner.
 
 ---
 
@@ -238,7 +285,7 @@ Le code est en anglais ; l'interface est en français. Les valeurs de l'API (`SC
 
 1. Ajouter les types dans [api.models.ts](../frontend/src/app/core/api/api.models.ts) et les appels dans [planit-api.ts](../frontend/src/app/core/api/planit-api.ts).
 2. Créer la page dans `features/crew/`.
-3. Ajouter la route dans [app.routes.ts](../frontend/src/app/app.routes.ts).
+3. Ajouter la route dans [app.routes.ts](../frontend/src/app/app.routes.ts), dans le groupe protégé par `appRoleGuard`.
 4. Ajouter le lien dans le menu ([shell.ts](../frontend/src/app/layout/shell/shell.ts)).
 5. Traduire les nouveaux statuts dans [labels.ts](../frontend/src/app/shared/labels.ts).
 
