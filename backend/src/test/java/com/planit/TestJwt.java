@@ -35,7 +35,7 @@ final class TestJwt {
 
     static JwtRequestPostProcessor as(String username, String email, UserRole... roles) {
         return jwt()
-                .jwt(token -> token.claim("preferred_username", username).claim("email", email))
+                .jwt(token -> token.subject("kc-" + username).claim("preferred_username", username).claim("email", email))
                 .authorities(Arrays.stream(roles).map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                         .toArray(GrantedAuthority[]::new));
     }

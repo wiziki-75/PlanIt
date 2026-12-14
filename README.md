@@ -179,7 +179,7 @@ Utilisateurs Keycloak de démo (realm `planit`) :
 | `planner.demo` | `planner` | `planner` |
 | `claire.martin` | `pilot` | `pilot` |
 
-Ces comptes sont reliés aux utilisateurs PlanIt de la base par leur adresse e-mail (le mot de passe `planit` de la base n'est pas utilisé pour se connecter).
+Les mots de passe sont gérés uniquement par Keycloak : la base PlanIt n'en stocke aucun. À sa première connexion, un compte est retrouvé dans la base par son adresse e-mail, puis relié pour de bon par son identifiant Keycloak (`keycloak_id`).
 
 ### Connexion et inscription
 
@@ -187,7 +187,7 @@ Ces comptes sont reliés aux utilisateurs PlanIt de la base par leur adresse e-m
 
 Les comptes restent gérés par Keycloak : le formulaire de connexion envoie l'identifiant et le mot de passe à Keycloak, et l'inscription passe par l'API (`POST /api/auth/register`, publique), qui crée le compte dans Keycloak.
 
-Un compte créé par inscription n'a **aucun rôle** : il voit une page « Compte en attente » jusqu'à ce qu'un administrateur lui attribue un rôle dans la console Keycloak (realm `planit` → *Users* → l'utilisateur → *Role mapping* → *Assign role*), puis l'utilisateur se reconnecte. Pour qu'il soit aussi relié aux données PlanIt (profil pilote…), créer un utilisateur avec **la même adresse e-mail** via `POST /api/users`.
+Un compte créé par inscription n'a **aucun rôle** : il voit une page « Compte en attente » jusqu'à ce qu'un administrateur lui attribue un rôle dans la console Keycloak (realm `planit` → *Users* → l'utilisateur → *Role mapping* → *Assign role*), puis l'utilisateur se reconnecte. Pour qu'il soit aussi relié aux données PlanIt (profil pilote…), créer un utilisateur avec **la même adresse e-mail** via `POST /api/users` : le lien se fait à sa prochaine connexion.
 
 ### Authentification de l'API
 

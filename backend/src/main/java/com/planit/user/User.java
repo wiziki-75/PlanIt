@@ -30,6 +30,13 @@ public class User {
     @Column(nullable = false)
     private UserRole role;
 
+    /**
+     * Identifiant du compte Keycloak (claim « sub »), renseigné à la première connexion.
+     * Écrit uniquement par {@link UserRepository#linkKeycloakAccount} : jamais écrasé par une mise à jour.
+     */
+    @Column(name = "keycloak_id", unique = true, insertable = false, updatable = false)
+    private String keycloakId;
+
     protected User() {
     }
 
@@ -69,5 +76,9 @@ public class User {
 
     public UserRole getRole() {
         return role;
+    }
+
+    public String getKeycloakId() {
+        return keycloakId;
     }
 }
