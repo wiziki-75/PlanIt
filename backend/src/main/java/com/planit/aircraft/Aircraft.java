@@ -1,12 +1,17 @@
 package com.planit.aircraft;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import com.planit.aircrafttype.AircraftType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Aircraft {
@@ -15,54 +20,61 @@ public class Aircraft {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "aircraft_type_id")
+    private AircraftType aircraftType;
+
     @Column(nullable = false, unique = true)
     private String registration;
 
-    @Column(nullable = false)
-    private String manufacturer;
+    @Column(name = "in_service_date")
+    private LocalDate inServiceDate;
 
-    @Column(nullable = false)
-    private String model;
+    @Column(name = "flight_hours", nullable = false)
+    private BigDecimal flightHours;
 
-    @Column(name = "seat_capacity", nullable = false)
-    private int seatCapacity;
-
-    @Enumerated(EnumType.STRING)
+    /** Faux quand l'avion est retiré du service : il ne peut plus être affecté à un vol. */
     @Column(nullable = false)
-    private AircraftStatus status;
+    private boolean active;
 
     protected Aircraft() {
     }
 
-    public Aircraft(String registration, String manufacturer, String model, int seatCapacity, AircraftStatus status) {
+    public Aircraft(AircraftType aircraftType, String registration, LocalDate inServiceDate,
+                    BigDecimal flightHours, boolean active) {
+        update(aircraftType, registration, inServiceDate, flightHours, active);
+    }
+
+    public void update(AircraftType aircraftType, String registration, LocalDate inServiceDate,
+                       BigDecimal flightHours, boolean active) {
+        this.aircraftType = aircraftType;
         this.registration = registration;
-        this.manufacturer = manufacturer;
-        this.model = model;
-        this.seatCapacity = seatCapacity;
-        this.status = status;
+        this.inServiceDate = inServiceDate;
+        this.flightHours = flightHours;
+        this.active = active;
     }
 
     public Long getId() {
         return id;
     }
 
+    public AircraftType getAircraftType() {
+        return aircraftType;
+    }
+
     public String getRegistration() {
         return registration;
     }
 
-    public String getManufacturer() {
-        return manufacturer;
+    public LocalDate getInServiceDate() {
+        return inServiceDate;
     }
 
-    public String getModel() {
-        return model;
+    public BigDecimal getFlightHours() {
+        return flightHours;
     }
 
-    public int getSeatCapacity() {
-        return seatCapacity;
-    }
-
-    public AircraftStatus getStatus() {
-        return status;
+    public boolean isActive() {
+        return active;
     }
 }
