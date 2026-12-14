@@ -37,6 +37,10 @@ public class User {
     @Column(name = "keycloak_id", unique = true, insertable = false, updatable = false)
     private String keycloakId;
 
+    /** Faux : compte désactivé, gardé en base avec son historique mais sans accès à PlanIt. */
+    @Column(nullable = false)
+    private boolean active = true;
+
     protected User() {
     }
 
@@ -52,6 +56,14 @@ public class User {
         this.firstName = firstName;
         this.email = email;
         this.role = role;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void reactivate() {
+        this.active = true;
     }
 
     public String getFullName() {
@@ -80,5 +92,9 @@ public class User {
 
     public String getKeycloakId() {
         return keycloakId;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 }

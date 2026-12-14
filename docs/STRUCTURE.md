@@ -262,6 +262,7 @@ Tout est dans le package [security/](../backend/src/main/java/com/planit/securit
 | `SecurityConfig` | Droits par URL et par rôle, CORS, API sans session |
 | `KeycloakRoleConverter` | Lit les rôles du realm dans le jeton (`realm_access.roles`) et en fait `ROLE_ADMIN`, `ROLE_PLANNER`, `ROLE_PILOT` |
 | `CurrentUser` | L'utilisateur connecté, relié à l'utilisateur PlanIt (`app_user`) **par son `keycloak_id`** (retrouvé par l'e-mail à la première connexion) |
+| `DeactivatedAccountFilter` | Refuse (403) toute requête d'un compte désactivé par un admin (`app_user.active = false`) |
 | `MeController` | `GET /api/me` : identité, rôles, `userId` et `pilotId` de l'utilisateur connecté |
 | `RegistrationController` | `POST /api/auth/register`, public : crée le compte (sans rôle) avec `KeycloakAdminClient` ; 409 avec `field` si l'identifiant ou l'e-mail est déjà pris |
 

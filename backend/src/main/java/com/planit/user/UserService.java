@@ -6,6 +6,7 @@ import com.planit.common.BusinessRuleException;
 import com.planit.common.ConflictException;
 import com.planit.common.ResourceNotFoundException;
 import com.planit.pilot.PilotRepository;
+import com.planit.security.CurrentUser;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +17,12 @@ public class UserService {
 
     private final UserRepository repository;
     private final PilotRepository pilotRepository;
+    private final CurrentUser currentUser;
 
-    public UserService(UserRepository repository, PilotRepository pilotRepository) {
+    public UserService(UserRepository repository, PilotRepository pilotRepository, CurrentUser currentUser) {
         this.repository = repository;
         this.pilotRepository = pilotRepository;
+        this.currentUser = currentUser;
     }
 
     public List<UserDto> findAll(UserRole role) {
@@ -55,6 +58,24 @@ public class UserService {
             throw new BusinessRuleException("User %d has a pilot profile: its role must stay PILOT".formatted(id));
         }
         user.update(request.lastName(), request.firstName(), normalize(request.email()), request.role());
+        return UserDto.from(user);
+    }
+
+    /** Le compte reste en base avec son historique, mais n'a plus accès à PlanIt. */
+    @Transactional
+    public UserDto deactivate(Long id) {
+        User user = getEntity(id);
+        if (currentUser.user().map(User::getId).filter(id::equals).isPresent()) {
+            throw new BusinessRuleException("You cannot deactivate your own account");
+        }
+        user.deactivate();
+        return UserDto.from(user);
+    }
+
+    @Transactional
+    public UserDto reactivate(Long id) {
+        User user = getEntity(id);
+        user.reactivate();
         return UserDto.from(user);
     }
 

@@ -55,6 +55,19 @@ public class UserController {
         return service.update(id, request);
     }
 
+    @PostMapping("/{id}/deactivate")
+    @Operation(summary = "Deactivate a user",
+            description = "The user keeps its history but can no longer use PlanIt (403). An admin cannot deactivate his own account.")
+    public UserDto deactivate(@PathVariable Long id) {
+        return service.deactivate(id);
+    }
+
+    @PostMapping("/{id}/reactivate")
+    @Operation(summary = "Reactivate a deactivated user")
+    public UserDto reactivate(@PathVariable Long id) {
+        return service.reactivate(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a user", description = "Refused (409) while the user has a pilot profile.")
