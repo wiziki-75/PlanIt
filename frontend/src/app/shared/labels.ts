@@ -1,4 +1,4 @@
-import { AircraftStatus, FlightStatus, PilotRank } from '../core/api/api.models';
+import { AircraftStatus, FlightStatus, PilotRank, UserRole } from '../core/api/api.models';
 import { BadgeTone } from './components/status-badge/status-badge';
 
 /** Libellés français des valeurs renvoyées par l'API (le code reste en anglais). */
@@ -21,4 +21,10 @@ export const AIRCRAFT_STATUS: Record<AircraftStatus, { label: string; tone: Badg
 export const PILOT_RANK: Record<PilotRank, string> = {
   CAPTAIN: 'Commandant de bord',
   FIRST_OFFICER: 'Officier pilote de ligne',
+};
+
+export const USER_ROLE: Record<UserRole, string> = {
+  ADMIN: 'Administrateur',
+  PLANNER: 'Planificateur',
+  PILOT: 'Pilote',
 };
