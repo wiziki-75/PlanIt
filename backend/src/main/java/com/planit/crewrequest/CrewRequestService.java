@@ -12,8 +12,10 @@ import com.planit.flight.Flight;
 import com.planit.flight.FlightRepository;
 import com.planit.pilot.Pilot;
 import com.planit.pilot.PilotService;
+import com.planit.security.CurrentUser;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,18 +26,25 @@ public class CrewRequestService {
     private final CrewRequestRepository repository;
     private final PilotService pilotService;
     private final FlightRepository flightRepository;
+    private final CurrentUser currentUser;
 
     public CrewRequestService(CrewRequestRepository repository, PilotService pilotService,
-                              FlightRepository flightRepository) {
+                              FlightRepository flightRepository, CurrentUser currentUser) {
         this.repository = repository;
         this.pilotService = pilotService;
         this.flightRepository = flightRepository;
+        this.currentUser = currentUser;
     }
 
+    /** Un pilote ne voit que ses propres demandes, quel que soit le filtre pilotId. */
     public List<CrewRequestDto> findAll(Long pilotId, Long flightId, CrewRequestType type, CrewRequestStatus status) {
+        if (currentUser.isPilotOnly()) {
+            pilotId = currentUser.requirePilot().getId();
+        }
+        Long filteredPilotId = pilotId;
         Specification<CrewRequest> spec = (root, query, cb) -> cb.conjunction();
         if (pilotId != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("pilot").get("id"), pilotId));
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("pilot").get("id"), filteredPilotId));
         }
         if (flightId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("flight").get("id"), flightId));
@@ -51,12 +60,15 @@ public class CrewRequestService {
     }
 
     public CrewRequestDto findById(Long id) {
-        return CrewRequestDto.from(repository.findWithDetailsById(id).orElseThrow(() -> notFound(id)));
+        CrewRequest request = repository.findWithDetailsById(id).orElseThrow(() -> notFound(id));
+        checkOwnership(request.getPilot());
+        return CrewRequestDto.from(request);
     }
 
     @Transactional
     public CrewRequestDto create(CrewRequestInput input) {
         Pilot pilot = pilotService.getEntity(input.pilotId());
+        checkOwnership(pilot);
         Resolved resolved = resolve(pilot, input);
         CrewRequest request = new CrewRequest(pilot, resolved.flight(), input.type(), resolved.startDate(),
                 resolved.endDate(), input.message());
@@ -66,6 +78,7 @@ public class CrewRequestService {
     @Transactional
     public CrewRequestDto update(Long id, CrewRequestInput input) {
         CrewRequest request = getEntity(id);
+        checkOwnership(request.getPilot());
         requirePending(request);
         Resolved resolved = resolve(request.getPilot(), input);
         request.update(resolved.flight(), input.type(), resolved.startDate(), resolved.endDate(), input.message());
@@ -100,6 +113,7 @@ public class CrewRequestService {
 
     @Transactional
     public CrewRequestDto cancel(Long id) {
+        checkOwnership(getEntity(id).getPilot());
         return decide(id, CrewRequestStatus.CANCELLED);
     }
 
@@ -157,6 +171,13 @@ public class CrewRequestService {
             throw new BusinessRuleException("endDate must not be before startDate");
         }
         return new Resolved(flight, start, end);
+    }
+
+    /** Un pilote (sans rôle de planification) n'agit que sur ses propres demandes. */
+    private void checkOwnership(Pilot pilot) {
+        if (currentUser.isPilotOnly() && !currentUser.requirePilot().getId().equals(pilot.getId())) {
+            throw new AccessDeniedException("A pilot can only access their own requests");
+        }
     }
 
     private static void requirePending(CrewRequest request) {

@@ -17,6 +17,8 @@ public interface PilotRepository extends JpaRepository<Pilot, Long> {
     @EntityGraph(attributePaths = {"user", "qualifications"})
     Optional<Pilot> findWithDetailsById(Long id);
 
+    Optional<Pilot> findByUserId(Long userId);
+
     boolean existsByUserId(Long userId);
 
     boolean existsByLicenseNumberIgnoreCase(String licenseNumber);

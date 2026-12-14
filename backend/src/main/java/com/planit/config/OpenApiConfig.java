@@ -15,9 +15,15 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.security.OAuthFlow;
+import io.swagger.v3.oas.models.security.OAuthFlows;
+import io.swagger.v3.oas.models.security.Scopes;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -30,6 +36,7 @@ public class OpenApiConfig {
 
     private static final String PROBLEM_SCHEMA = "ProblemDetail";
     private static final String PROBLEM_REF = "#/components/schemas/" + PROBLEM_SCHEMA;
+    private static final String SECURITY_SCHEME = "keycloak";
 
     @Bean
     OpenAPI planitOpenApi() {
@@ -42,7 +49,14 @@ public class OpenApiConfig {
                                 Errors use the Problem Details format (RFC 9457): \
                                 400 invalid input, 404 unknown resource, 409 conflict with existing data \
                                 (duplicate, busy aircraft or pilot, element still in use), \
-                                422 business rule violated.""")
+                                422 business rule violated.
+
+                                **Authentication**: every /api call needs a Keycloak access token. \
+                                Click *Authorize*, keep the client id `planit-swagger` and log in \
+                                with a demo account (admin.demo / admin, planner.demo / planner, \
+                                claire.martin / pilot). Reading is open to every role; \
+                                writing needs planner or admin; /api/users needs admin; \
+                                a pilot manages only their own crew requests.""")
                         .version("v1"))
                 .tags(List.of(
                         new Tag().name("Flights").description("Flight schedule, aircraft and crew assignment"),
@@ -54,7 +68,9 @@ public class OpenApiConfig {
                         new Tag().name("Crew requests")
                                 .description("Leave, unavailability and flight requests sent by pilots"),
                         new Tag().name("Airports").description("Airports served"),
-                        new Tag().name("Users").description("Application users and their roles")));
+                        new Tag().name("Users").description("Application users and their roles"),
+                        new Tag().name("Me").description("The connected user"),
+                        new Tag().name("Auth").description("Public account creation")));
     }
 
     /** operationId lisible et unique, par exemple flight_findAll ou crewRequest_approve. */
@@ -67,16 +83,35 @@ public class OpenApiConfig {
         };
     }
 
-    /** Ajoute les réponses d'erreur possibles à chaque opération, selon sa méthode et son chemin. */
+    /**
+     * Connexion Keycloak depuis Swagger UI (bouton Authorize) et réponses d'erreur possibles
+     * de chaque opération, selon sa méthode et son chemin.
+     */
     @Bean
-    OpenApiCustomizer problemDetailResponses() {
+    OpenApiCustomizer securityAndProblemResponses(
+            @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerUri) {
         return openApi -> {
             if (openApi.getComponents() == null) {
                 openApi.setComponents(new Components());
             }
-            openApi.getComponents().addSchemas(PROBLEM_SCHEMA, problemDetailSchema());
+            openApi.getComponents()
+                    .addSchemas(PROBLEM_SCHEMA, problemDetailSchema())
+                    .addSecuritySchemes(SECURITY_SCHEME, keycloakScheme(issuerUri));
+            openApi.setSecurity(List.of(new SecurityRequirement().addList(SECURITY_SCHEME)));
             addProblemResponses(openApi);
         };
+    }
+
+    /** Flux « authorization code » + PKCE de Keycloak, sur le realm planit. */
+    private static SecurityScheme keycloakScheme(String issuerUri) {
+        String openIdConnect = issuerUri + "/protocol/openid-connect";
+        return new SecurityScheme()
+                .type(SecurityScheme.Type.OAUTH2)
+                .description("Keycloak, realm planit")
+                .flows(new OAuthFlows().authorizationCode(new OAuthFlow()
+                        .authorizationUrl(openIdConnect + "/auth")
+                        .tokenUrl(openIdConnect + "/token")
+                        .scopes(new Scopes().addString("openid", "OpenID Connect"))));
     }
 
     private static void addProblemResponses(OpenAPI openApi) {
@@ -87,6 +122,11 @@ public class OpenApiConfig {
                     boolean hasParameters = operation.getParameters() != null && !operation.getParameters().isEmpty();
                     if (hasBody || hasParameters) {
                         responses.putIfAbsent("400", problem("Invalid input"));
+                    }
+                    responses.putIfAbsent("401", problem("Missing, invalid or expired access token"));
+                    if (method != PathItem.HttpMethod.GET || path.startsWith("/api/users")
+                            || path.startsWith("/api/crew-requests")) {
+                        responses.putIfAbsent("403", problem("Role not allowed for this operation"));
                     }
                     if (path.contains("{id}")) {
                         responses.putIfAbsent("404", problem("Resource not found"));
