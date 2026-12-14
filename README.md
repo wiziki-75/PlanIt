@@ -84,6 +84,14 @@ Le vocabulaire métier en anglais :
 | Officier pilote de ligne (copilote) | `FIRST_OFFICER` |
 | Aéroport | `Airport` |
 | Équipage | `crew` |
+| Utilisateur | `User` (table `app_user`) |
+| Type d'avion | `AircraftType` |
+| Qualification (pilote sur un type) | `qualification` |
+| Maintenance | `Maintenance` |
+| Demande d'un pilote | `CrewRequest` |
+| Tarif / classe | `Fare` / `CabinClass` |
+| Retard | `delayMinutes` |
+| Visite médicale (fin de validité) | `medicalExpiryDate` |
 
 ### Organisation du code
 
@@ -94,7 +102,7 @@ backend/src/main/java/com/planit/
   <domaine>/            airport, aircraft, pilot, flight : une feature = un package
     Entity, Repository, Service, Controller, Dto
   common/               exceptions et gestion globale des erreurs (format Problem Details, RFC 9457)
-  config/               CORS, OpenAPI
+  config/               CORS, OpenAPI, hachage des mots de passe
 backend/src/main/resources/db/
   migration/            schéma (V1__..., V2__...) : on ne modifie jamais une migration déjà partagée, on en ajoute une
   demo/                 jeu de données de démo (R__demo_data.sql), rejoué s'il est modifié
@@ -108,7 +116,7 @@ frontend/src/app/
 
 ### Erreurs
 
-- **API** : toute erreur est renvoyée au format Problem Details (`title`, `detail`, `status`), voir [GlobalExceptionHandler](backend/src/main/java/com/planit/common/GlobalExceptionHandler.java). Pour un 404, lever `ResourceNotFoundException`.
+- **API** : toute erreur est renvoyée au format Problem Details (`title`, `detail`, `status`), voir [GlobalExceptionHandler](backend/src/main/java/com/planit/common/GlobalExceptionHandler.java). Pour un 404, lever `ResourceNotFoundException` ; pour un conflit (409), `ConflictException` ; pour une règle métier non respectée (422), `BusinessRuleException`.
 - **Front** : chaque erreur HTTP est affichée dans une notification par [httpErrorInterceptor](frontend/src/app/core/error/http-error.interceptor.ts). Les autres erreurs passent par [GlobalErrorHandler](frontend/src/app/core/error/global-error-handler.ts). Un composant n'a pas à afficher lui-même le message d'erreur.
 
 ### Git
