@@ -52,11 +52,16 @@ backend/
     │   ├── java/com/planit/
     │   │   ├── PlanitBackendApplication.java   point d'entrée (main)
     │   │   ├── flight/        vols
+    │   │   ├── fare/          tarifs (prix et places vendues par classe)
     │   │   ├── aircraft/      avions
-    │   │   ├── pilot/         pilotes
+    │   │   ├── aircrafttype/  types d'avion
+    │   │   ├── maintenance/   maintenances des avions
+    │   │   ├── pilot/         pilotes et qualifications
+    │   │   ├── crewrequest/   demandes des pilotes (congés, indisponibilités, vols)
     │   │   ├── airport/       aéroports
+    │   │   ├── user/          utilisateurs et rôles
     │   │   ├── common/        gestion des erreurs
-    │   │   └── config/        CORS, documentation OpenAPI
+    │   │   └── config/        CORS, documentation OpenAPI, hachage des mots de passe
     │   └── resources/
     │       ├── application.yml            configuration
     │       └── db/
@@ -67,15 +72,32 @@ backend/
 
 ### Un package par domaine métier
 
-Chaque domaine (`flight`, `aircraft`, `pilot`, `airport`) contient les mêmes 5 types de fichiers. Exemple avec [flight/](../backend/src/main/java/com/planit/flight/) :
+Chaque domaine contient les mêmes types de fichiers. Exemple avec [flight/](../backend/src/main/java/com/planit/flight/) :
 
 | Fichier | Rôle |
 |---|---|
 | `Flight.java` | **Entité JPA** : correspond à la table `flight` |
 | `FlightRepository.java` | **Accès à la base** : requêtes générées par Spring Data |
 | `FlightService.java` | **Logique métier** : les règles (contrôles, calculs) vont ici |
-| `FlightController.java` | **Endpoints REST** : `GET /api/flights`, `GET /api/flights/{id}` |
+| `FlightController.java` | **Endpoints REST** : `GET/POST /api/flights`, `GET/PUT/DELETE /api/flights/{id}`… |
 | `FlightDto.java` | **Réponse JSON** : ce que l'API renvoie, séparé de l'entité |
+| `FlightRequest.java` | **Corps des POST/PUT** : champs attendus et leur validation (`@NotNull`, `@Size`…) |
+
+Les endpoints de chaque ressource suivent le même schéma : `GET` liste (avec filtres en paramètres), `GET /{id}`, `POST` (201), `PUT /{id}`, `DELETE /{id}` (204). Les actions métier ont leur propre endpoint : `PATCH /api/flights/{id}/status`, `POST /api/crew-requests/{id}/approve`, etc. La liste complète est dans Swagger UI.
+
+### Modèle de données
+
+| Relation | Table |
+|---|---|
+| Un `User` (rôle `PILOT`) a 0 ou 1 profil `Pilot` | `pilot.user_id` |
+| Un `Pilot` est qualifié sur 0..n `AircraftType` | `pilot_qualification` |
+| Un `AircraftType` définit 0..n `Aircraft` | `aircraft.aircraft_type_id` |
+| Un `Aircraft` subit 0..n `Maintenance` | `maintenance.aircraft_id` |
+| Un `Flight` a un aéroport de départ et d'arrivée, 0..1 avion, 0..1 commandant, 0..1 copilote | `flight.*_id` |
+| Un `Flight` propose 0..n `Fare` (une par classe) | `fare.flight_id` |
+| Un `Pilot` envoie 0..n `CrewRequest`, qui concernent 0..1 `Flight` | `crew_request` |
+
+Le statut d'un avion (`AVAILABLE`, `IN_MAINTENANCE`, `OUT_OF_SERVICE`) n'est pas stocké : il est calculé à partir de `active` et des maintenances en cours.
 
 Une requête suit toujours le même chemin :
 
@@ -96,12 +118,16 @@ Pourquoi un DTO ? L'entité reflète la base ; le DTO reflète ce dont le front 
   ```
 
 - Pour signaler qu'un élément n'existe pas, lever `ResourceNotFoundException`, qui donne un 404.
+- Pour un conflit avec les données existantes (doublon, avion ou pilote déjà occupé), lever `ConflictException` : 409.
+- Pour une règle métier non respectée (pilote non qualifié, visite médicale expirée…), lever `BusinessRuleException` : 422.
+- Une contrainte de la base violée (supprimer un aéroport encore utilisé par un vol, par exemple) donne aussi un 409.
 - Les erreurs de validation (`@Valid`) renvoient un 400, avec la liste des champs invalides dans `errors`.
 
 ### `config/`
 
 - [WebConfig](../backend/src/main/java/com/planit/config/WebConfig.java) autorise les appels du front (CORS).
-- [OpenApiConfig](../backend/src/main/java/com/planit/config/OpenApiConfig.java) configure la documentation, visible sur http://localhost:8080/swagger-ui.html.
+- [OpenApiConfig](../backend/src/main/java/com/planit/config/OpenApiConfig.java) configure la documentation, visible sur http://localhost:8080/swagger-ui.html (JSON : `/api-docs`, YAML : `/api-docs.yaml`). Les réponses d'erreur 400/404/409/422/500 y sont ajoutées automatiquement à chaque endpoint ; il suffit d'annoter les contrôleurs avec `@Operation` et les DTO avec `@Schema`.
+- [PasswordConfig](../backend/src/main/java/com/planit/config/PasswordConfig.java) fournit le hachage BCrypt des mots de passe : l'API ne stocke ni ne renvoie jamais un mot de passe en clair.
 
 ### Base de données : Flyway
 

@@ -1,5 +1,8 @@
 package com.planit.airport;
 
+import java.math.BigDecimal;
+import java.time.ZoneId;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,14 +28,35 @@ public class Airport {
     @Column(nullable = false)
     private String country;
 
+    /** Identifiant IANA du fuseau horaire, par exemple Europe/Paris. */
+    @Column(nullable = false)
+    private String timezone;
+
+    private BigDecimal latitude;
+
+    private BigDecimal longitude;
+
     protected Airport() {
     }
 
-    public Airport(String iataCode, String name, String city, String country) {
+    public Airport(String iataCode, String name, String city, String country, String timezone,
+                   BigDecimal latitude, BigDecimal longitude) {
+        update(iataCode, name, city, country, timezone, latitude, longitude);
+    }
+
+    public void update(String iataCode, String name, String city, String country, String timezone,
+                       BigDecimal latitude, BigDecimal longitude) {
         this.iataCode = iataCode;
         this.name = name;
         this.city = city;
         this.country = country;
+        this.timezone = timezone;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public ZoneId getZoneId() {
+        return ZoneId.of(timezone);
     }
 
     public Long getId() {
@@ -53,5 +77,17 @@ public class Airport {
 
     public String getCountry() {
         return country;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public BigDecimal getLatitude() {
+        return latitude;
+    }
+
+    public BigDecimal getLongitude() {
+        return longitude;
     }
 }
