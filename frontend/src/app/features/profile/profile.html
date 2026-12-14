@@ -1,0 +1,127 @@
+<app-page-header title="Mon profil" subtitle="Vos informations personnelles" />
+
+@if (loaded.loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (loaded.failed() || !profile()) {
+  <app-empty-state icon="cloud_off" message="Votre profil n'a pas pu être chargé." />
+} @else {
+  <section class="card">
+    <header class="card-header">
+      <h2>Informations personnelles</h2>
+      <app-status-badge [label]="roleLabel()" tone="info" />
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="fields">
+        <mat-form-field>
+          <mat-label>Prénom</mat-label>
+          <input
+            matInput
+            formControlName="firstName"
+            autocomplete="given-name"
+            [maxlength]="maxLength"
+          />
+          @if (form.controls.firstName.invalid) {
+            <mat-error>{{ errorMessage('firstName') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Nom</mat-label>
+          <input
+            matInput
+            formControlName="lastName"
+            autocomplete="family-name"
+            [maxlength]="maxLength"
+          />
+          @if (form.controls.lastName.invalid) {
+            <mat-error>{{ errorMessage('lastName') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="full">
+          <mat-label>E-mail</mat-label>
+          <input matInput [value]="profile()!.email" readonly data-testid="email" />
+          <mat-icon matSuffix>lock</mat-icon>
+          <mat-hint>Géré par votre compte de connexion, non modifiable ici.</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="actions">
+        <button mat-button type="button" (click)="cancel()" [disabled]="form.pristine || saving()">
+          Annuler
+        </button>
+        <button mat-flat-button type="submit" [disabled]="form.pristine || saving()">
+          @if (saving()) {
+            Enregistrement…
+          } @else {
+            Enregistrer
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (pilot(); as p) {
+    <section class="card" data-testid="pilot-block">
+      <header class="card-header">
+        <h2>Informations pilote</h2>
+        <span class="muted">Mises à jour par l'administration</span>
+      </header>
+
+      @if (p.medical.status !== 'VALID') {
+        <div class="medical-alert" [class]="'medical-alert ' + p.medical.tone" role="alert">
+          <mat-icon>{{ p.medical.status === 'EXPIRED' ? 'error' : 'warning' }}</mat-icon>
+          @if (p.medical.status === 'EXPIRED') {
+            <span>
+              Votre visite médicale a expiré le {{ p.medicalExpiryDate | date: 'longDate' }}. Pensez
+              à la renouveler au plus vite.
+            </span>
+          } @else {
+            <span>
+              Votre visite médicale expire dans {{ p.medical.days }}
+              {{ p.medical.days > 1 ? 'jours' : 'jour' }}
+              ({{ p.medicalExpiryDate | date: 'longDate' }}). Pensez à la renouveler.
+            </span>
+          }
+        </div>
+      }
+
+      <dl class="details">
+        <div>
+          <dt>Âge</dt>
+          <dd>{{ p.age }} ans</dd>
+        </div>
+        <div>
+          <dt>Fonction</dt>
+          <dd>{{ p.rankLabel }}</dd>
+        </div>
+        <div>
+          <dt>Heures de vol</dt>
+          <dd>{{ p.flightHours | number }} h</dd>
+        </div>
+        <div>
+          <dt>Validité médicale</dt>
+          <dd class="medical">
+            {{ p.medicalExpiryDate | date: 'dd/MM/yyyy' }}
+            <app-status-badge [label]="p.medical.label" [tone]="p.medical.tone" />
+          </dd>
+        </div>
+        <div class="full">
+          <dt>Qualifications</dt>
+          <dd>
+            @if (p.qualifications.length) {
+              <mat-chip-set aria-label="Qualifications">
+                @for (q of p.qualifications; track q) {
+                  <mat-chip>{{ q }}</mat-chip>
+                }
+              </mat-chip-set>
+            } @else {
+              <span class="muted">Aucune qualification</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
+}
