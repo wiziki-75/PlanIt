@@ -1,0 +1,26 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.search {
+  flex: 1 1 260px;
+}
+
+.actions-cell {
+  text-align: right;
+  width: 56px;
+}
+
+tr.inactive td {
+  opacity: 0.6;
+}
+
+a {
+  color: inherit;
+}
+
+.count {
+  margin-top: 8px;
+}

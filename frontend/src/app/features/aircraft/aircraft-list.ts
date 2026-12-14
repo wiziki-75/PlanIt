@@ -1,57 +1,112 @@
-import { Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
-import { Aircraft } from '../../core/api/api.models';
+import { RouterLink } from '@angular/router';
+import { Aircraft, AircraftStatus } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { AIRCRAFT_STATUS } from '../../shared/labels';
 import { load } from '../../shared/load';
+import { AircraftActions } from './aircraft-actions';
+import {
+  AircraftFilters,
+  AircraftSort,
+  AircraftSortColumn,
+  DEFAULT_FILTERS,
+  filterAircraft,
+  sortAircraft,
+} from './aircraft.rules';
 
 @Component({
   selector: 'app-aircraft-list',
-  imports: [MatTableModule, MatProgressSpinnerModule, PageHeader, EmptyState, StatusBadge],
-  template: `
-    <app-page-header title="Flotte" subtitle="Avions de la compagnie" />
-    @if (aircraft.loading()) {
-      <div class="loading"><mat-spinner diameter="40" /></div>
-    } @else if (aircraft.failed()) {
-      <app-empty-state icon="cloud_off" message="La flotte n'a pas pu être chargée." />
-    } @else {
-      <div class="table-container">
-        <table mat-table [dataSource]="aircraft.data() ?? []">
-          <ng-container matColumnDef="registration">
-            <th mat-header-cell *matHeaderCellDef>Immatriculation</th>
-            <td mat-cell *matCellDef="let a"><strong>{{ a.registration }}</strong></td>
-          </ng-container>
-          <ng-container matColumnDef="model">
-            <th mat-header-cell *matHeaderCellDef>Modèle</th>
-            <td mat-cell *matCellDef="let a">{{ a.manufacturer }} {{ a.model }}</td>
-          </ng-container>
-          <ng-container matColumnDef="seatCapacity">
-            <th mat-header-cell *matHeaderCellDef>Sièges</th>
-            <td mat-cell *matCellDef="let a">{{ a.seatCapacity }}</td>
-          </ng-container>
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Statut</th>
-            <td mat-cell *matCellDef="let a">
-              <app-status-badge [label]="status(a).label" [tone]="status(a).tone" />
-            </td>
-          </ng-container>
-          <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr mat-row *matRowDef="let row; columns: columns"></tr>
-        </table>
-      </div>
-    }
-  `,
-  styleUrl: '../../shared/list-page.scss',
+  imports: [
+    DecimalPipe,
+    FormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatSortModule,
+    MatTableModule,
+    PageHeader,
+    EmptyState,
+    StatusBadge,
+  ],
+  templateUrl: './aircraft-list.html',
+  styleUrls: ['../../shared/list-page.scss', './aircraft-list.scss'],
 })
 export class AircraftList {
-  protected readonly aircraft = load(inject(PlanitApi).aircraft());
+  private readonly api = inject(PlanitApi);
+  private readonly actions = inject(AircraftActions);
+
+  private readonly loaded = load(this.api.aircraft());
+  protected readonly loading = this.loaded.loading;
+  protected readonly failed = this.loaded.failed;
+  protected readonly types = load(this.api.aircraftTypes());
+
+  /** Avions modifiés depuis le chargement (ajout, modification, désactivation). */
+  private readonly changes = signal<Aircraft[]>([]);
+  protected readonly fleet = computed(() => {
+    const byId = new Map((this.loaded.data() ?? []).map((a) => [a.id, a]));
+    for (const changed of this.changes()) byId.set(changed.id, changed);
+    return [...byId.values()].sort((a, b) => a.registration.localeCompare(b.registration));
+  });
+
+  protected readonly filters = signal<AircraftFilters>({ ...DEFAULT_FILTERS });
+  protected readonly sort = signal<AircraftSort>({ column: 'registration', direction: '' });
+  protected readonly visible = computed(() => sortAircraft(filterAircraft(this.fleet(), this.filters()), this.sort()));
+
+  protected readonly statuses = Object.entries(AIRCRAFT_STATUS) as [AircraftStatus, { label: string }][];
+  protected readonly columns = ['registration', 'model', 'seatCapacity', 'flightHours', 'status', 'actions'];
+
   protected status(aircraft: Aircraft) {
     return AIRCRAFT_STATUS[aircraft.status];
   }
 
-  protected readonly columns = ['registration', 'model', 'seatCapacity', 'status'];
+  protected setFilter<K extends keyof AircraftFilters>(key: K, value: AircraftFilters[K]): void {
+    this.filters.update((filters) => ({ ...filters, [key]: value }));
+  }
+
+  protected resetFilters(): void {
+    this.filters.set({ ...DEFAULT_FILTERS });
+  }
+
+  protected onSort(sort: Sort): void {
+    this.sort.set({ column: sort.active as AircraftSortColumn, direction: sort.direction });
+  }
+
+  protected add(): void {
+    this.actions.edit(this.types.data() ?? []).subscribe((saved) => this.remember(saved));
+  }
+
+  protected edit(aircraft: Aircraft): void {
+    this.actions.edit(this.types.data() ?? [], aircraft).subscribe((saved) => this.remember(saved));
+  }
+
+  protected deactivate(aircraft: Aircraft): void {
+    this.actions.deactivate(aircraft).subscribe((saved) => this.remember(saved));
+  }
+
+  protected reactivate(aircraft: Aircraft): void {
+    this.actions.reactivate(aircraft).subscribe((saved) => this.remember(saved));
+  }
+
+  private remember(saved: Aircraft): void {
+    this.changes.update((changes) => [...changes.filter((a) => a.id !== saved.id), saved]);
+  }
 }

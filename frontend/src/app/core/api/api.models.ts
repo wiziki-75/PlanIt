@@ -16,10 +16,62 @@ export interface Airport {
 export interface Aircraft {
   id: number;
   registration: string;
+  aircraftType: { id: number; name: string; manufacturer: string; seatCount: number };
   manufacturer: string;
   model: string;
   seatCapacity: number;
+  /** Date ISO AAAA-MM-JJ. */
+  inServiceDate: string | null;
+  flightHours: number;
+  /** Fait partie de la flotte ou non. La disponibilité est donnée par `status`. */
+  active: boolean;
+  /** Calculé par l'API : OUT_OF_SERVICE si inactif, IN_MAINTENANCE pendant une maintenance. */
   status: AircraftStatus;
+}
+
+/** Données envoyées pour créer ou modifier un avion (POST / PUT /api/aircraft). */
+export interface AircraftRequest {
+  registration: string;
+  aircraftTypeId: number;
+  inServiceDate: string;
+  flightHours: number;
+  active: boolean;
+}
+
+/** Types d'avion : ils viennent du jeu de démo (pas d'écran de gestion). */
+export interface AircraftType {
+  id: number;
+  name: string;
+  manufacturer: string;
+  seatCount: number;
+  /** Litres par heure de vol. */
+  hourlyFuelConsumption: number | null;
+  rangeKm: number | null;
+}
+
+/** LINE_CHECK à D_CHECK : visites programmées ; REPAIR : panne. */
+export type MaintenanceType = 'LINE_CHECK' | 'A_CHECK' | 'B_CHECK' | 'C_CHECK' | 'D_CHECK' | 'REPAIR';
+export type MaintenanceStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export interface Maintenance {
+  id: number;
+  aircraft: { id: number; registration: string; model: string };
+  startAt: string;
+  endAt: string;
+  type: MaintenanceType;
+  status: MaintenanceStatus;
+  description: string;
+  comment: string | null;
+}
+
+export interface MaintenanceRequest {
+  aircraftId: number;
+  startAt: string;
+  endAt: string;
+  type: MaintenanceType;
+  status?: MaintenanceStatus;
+  description: string;
+  comment?: string | null;
 }
 
 export interface Pilot {

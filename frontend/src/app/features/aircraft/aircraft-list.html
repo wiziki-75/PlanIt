@@ -1,0 +1,121 @@
+<app-page-header title="Flotte" subtitle="Avions de la compagnie et leur disponibilité">
+  <button mat-flat-button (click)="add()" [disabled]="!types.data()">
+    <mat-icon>add</mat-icon>
+    Ajouter un avion
+  </button>
+</app-page-header>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Rechercher</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      placeholder="Immatriculation ou modèle"
+      [ngModel]="filters().search"
+      (ngModelChange)="setFilter('search', $event)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Type</mat-label>
+    <mat-select [ngModel]="filters().typeId" (ngModelChange)="setFilter('typeId', $event)">
+      <mat-option [value]="null">Tous les types</mat-option>
+      @for (type of types.data() ?? []; track type.id) {
+        <mat-option [value]="type.id">{{ type.manufacturer }} {{ type.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Disponibilité</mat-label>
+    <mat-select [ngModel]="filters().status" (ngModelChange)="setFilter('status', $event)">
+      <mat-option [value]="null">Toutes</mat-option>
+      @for (status of statuses; track status[0]) {
+        <mat-option [value]="status[0]">{{ status[1].label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Flotte</mat-label>
+    <mat-select [ngModel]="filters().fleet" (ngModelChange)="setFilter('fleet', $event)">
+      <mat-option value="active">Avions actifs</mat-option>
+      <mat-option value="inactive">Avions désactivés</mat-option>
+      <mat-option value="all">Tous</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed()) {
+  <app-empty-state icon="cloud_off" message="La flotte n'a pas pu être chargée." />
+} @else if (fleet().length === 0) {
+  <app-empty-state icon="flight" message="Aucun avion dans la flotte pour l'instant." />
+} @else if (visible().length === 0) {
+  <app-empty-state icon="search_off" message="Aucun avion ne correspond à ces critères.">
+    <button mat-button (click)="resetFilters()">Réinitialiser les filtres</button>
+  </app-empty-state>
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="visible()" matSort (matSortChange)="onSort($event)">
+      <ng-container matColumnDef="registration">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Immatriculation</th>
+        <td mat-cell *matCellDef="let a">
+          <a [routerLink]="['/aircraft', a.id]"><strong>{{ a.registration }}</strong></a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="model">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+        <td mat-cell *matCellDef="let a">{{ a.manufacturer }} {{ a.model }}</td>
+      </ng-container>
+      <ng-container matColumnDef="seatCapacity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Places</th>
+        <td mat-cell *matCellDef="let a">{{ a.seatCapacity }}</td>
+      </ng-container>
+      <ng-container matColumnDef="flightHours">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Heures de vol</th>
+        <td mat-cell *matCellDef="let a">{{ a.flightHours | number: '1.0-1' }} h</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Disponibilité</th>
+        <td mat-cell *matCellDef="let a">
+          <app-status-badge [label]="status(a).label" [tone]="status(a).tone" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let a" class="actions-cell">
+          <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'Actions pour ' + a.registration">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            <a mat-menu-item [routerLink]="['/aircraft', a.id]">
+              <mat-icon>visibility</mat-icon>
+              <span>Voir la fiche</span>
+            </a>
+            <button mat-menu-item (click)="edit(a)" [disabled]="!types.data()">
+              <mat-icon>edit</mat-icon>
+              <span>Modifier</span>
+            </button>
+            @if (a.active) {
+              <button mat-menu-item (click)="deactivate(a)">
+                <mat-icon>block</mat-icon>
+                <span>Désactiver</span>
+              </button>
+            } @else {
+              <button mat-menu-item (click)="reactivate(a)">
+                <mat-icon>replay</mat-icon>
+                <span>Réactiver</span>
+              </button>
+            }
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.inactive]="!row.active"></tr>
+    </table>
+  </div>
+  <p class="muted count">{{ visible().length }} avion(s) affiché(s) sur {{ fleet().length }}</p>
+}
