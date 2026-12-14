@@ -25,6 +25,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>Lecture (GET) : tout utilisateur ayant un rôle PlanIt (admin, planner ou pilot).
  *       Un compte tout juste inscrit, sans rôle, n'accède qu'à /api/me.</li>
  *   <li>Utilisateurs (/api/users) : admin uniquement.</li>
+ *    *   <li>Mon profil (/api/me/profile) : tout rôle PlanIt, toujours sur son propre profil.</li>
  *   <li>Demandes des pilotes : un pilote gère les siennes ; approuver, refuser ou supprimer : planner ou admin.</li>
  *   <li>Toute autre écriture : planner ou admin.</li>
  * </ul>
@@ -53,6 +54,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers("/api/users/**").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
+                        // Mon profil : chacun lit et modifie le sien (PLANIT-3).
+                        .requestMatchers("/api/me/profile").hasAnyRole(ADMIN, PLANNER, PILOT)
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(ADMIN, PLANNER, PILOT)
                         .requestMatchers(HttpMethod.POST, "/api/crew-requests/*/approve",
                                 "/api/crew-requests/*/reject").hasAnyRole(ADMIN, PLANNER)
