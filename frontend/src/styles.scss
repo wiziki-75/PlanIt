@@ -1,39 +1,479 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Thème PlanIt aux couleurs de BNP Paribas : vert signature, vert profond, gris chaud.
 @use '@angular/material' as mat;
+
+$bnp-green: #00915a;
+$bnp-green-dark: #006e45;
+$bnp-green-deep: #0b3d2e;
+$bnp-green-soft: #e3f4ec;
+$bnp-green-mist: #f3faf6;
+$bnp-ink: #1c2b25;
+$bnp-grey: #5f6f68;
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$green-palette,
+        tertiary: mat.$green-palette,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+
+  // Palette de marque : remplace les teintes générées par Material.
+  --mat-sys-primary: #{$bnp-green};
+  --mat-sys-on-primary: #fff;
+  --mat-sys-primary-container: #{$bnp-green-soft};
+  --mat-sys-on-primary-container: #{$bnp-green-deep};
+  --mat-sys-secondary: #{$bnp-green-dark};
+  --mat-sys-secondary-container: #d3ecdf;
+  --mat-sys-on-secondary-container: #{$bnp-green-deep};
+  --mat-sys-tertiary: #{$bnp-green-dark};
+  --mat-sys-surface: #f6f8f7;
+  --mat-sys-background: #f6f8f7;
+  --mat-sys-on-surface: #{$bnp-ink};
+  --mat-sys-on-surface-variant: #{$bnp-grey};
+  --mat-sys-surface-container-lowest: #fff;
+  --mat-sys-surface-container-low: #fbfdfc;
+  --mat-sys-surface-container: #f0f5f2;
+  --mat-sys-surface-container-high: #e8f0ec;
+  --mat-sys-outline-variant: #d9e4de;
+  --mat-sys-corner-medium: 14px;
+  --mat-sys-corner-large: 18px;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(0, 145, 90, 0.14), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(11, 61, 46, 0.1), transparent 60%),
+    var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
   height: 100%;
+  -webkit-font-smoothing: antialiased;
 }
-/* You can add global styles to this file, and also import other style files */
+
+h1,
+h2,
+h3 {
+  color: $bnp-green-deep;
+  letter-spacing: -0.01em;
+}
+
+// ── Barre du haut : dégradé vert profond → vert BNP, liseré lumineux ────────────
+mat-toolbar,
+.mat-toolbar {
+  background: linear-gradient(100deg, $bnp-green-deep 0%, $bnp-green-dark 55%, $bnp-green 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 24px rgba(0, 62, 41, 0.28);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+// ── Menu latéral ────────────────────────────────────────────────────────────────
+mat-sidenav,
+.mat-drawer {
+  background: #fff;
+  border-right: 1px solid var(--mat-sys-outline-variant) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 0 24px rgba(11, 61, 46, 0.05);
+}
+
+.mat-mdc-nav-list {
+  padding: 12px 10px;
+
+  .mat-mdc-list-item {
+    border-radius: 12px;
+    margin-bottom: 4px;
+    transition:
+      background 0.18s ease,
+      transform 0.18s ease;
+
+    &:hover {
+      background: $bnp-green-mist;
+      transform: translateX(3px);
+    }
+
+    &.active,
+    &.mdc-list-item--activated {
+      background: linear-gradient(90deg, $bnp-green-soft, $bnp-green-mist);
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 22%;
+        bottom: 22%;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+        background: $bnp-green;
+      }
+
+      .mdc-list-item__primary-text,
+      .mat-icon {
+        color: $bnp-green-dark;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// ── Cartes et conteneurs ────────────────────────────────────────────────────────
+.mat-mdc-card {
+  --mat-card-elevated-container-color: #fff;
+  --mat-card-filled-container-color: #fff;
+  --mat-card-outlined-container-color: #fff;
+  --mdc-elevated-card-container-color: #fff;
+  --mdc-filled-card-container-color: #fff;
+  --mdc-outlined-card-container-color: #fff;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(11, 61, 46, 0.04), 0 12px 32px rgba(11, 61, 46, 0.06);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(11, 61, 46, 0.06), 0 20px 44px rgba(0, 145, 90, 0.14);
+  }
+}
+
+// ── Boutons ─────────────────────────────────────────────────────────────────────
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button:not(:disabled),
+.mat-mdc-raised-button:not(:disabled) {
+  --mdc-protected-button-container-shape: 999px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, $bnp-green 0%, $bnp-green-dark 100%);
+  color: #fff;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(0, 145, 90, 0.3);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    filter 0.18s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 10px 22px rgba(0, 145, 90, 0.38);
+  }
+}
+
+.mat-mdc-outlined-button {
+  border-radius: 999px;
+  border-color: $bnp-green;
+  color: $bnp-green-dark;
+
+  &:hover {
+    background: $bnp-green-mist;
+  }
+}
+
+.mat-mdc-fab,
+.mat-mdc-extended-fab {
+  background: linear-gradient(135deg, $bnp-green, $bnp-green-dark);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(0, 145, 90, 0.4);
+}
+
+// ── Tableaux ────────────────────────────────────────────────────────────────────
+.mat-mdc-table {
+  background: transparent;
+  border-radius: 16px;
+  overflow: hidden;
+
+  .mat-mdc-header-row {
+    background: $bnp-green-mist;
+  }
+
+  .mat-mdc-header-cell {
+    color: $bnp-green-dark;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 2px solid $bnp-green;
+  }
+
+  .mat-mdc-row {
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: $bnp-green-mist;
+    }
+  }
+
+  .mat-mdc-cell {
+    border-bottom-color: var(--mat-sys-outline-variant);
+  }
+}
+
+// ── Pastilles et onglets ────────────────────────────────────────────────────────
+.mat-mdc-chip,
+.mat-mdc-standard-chip {
+  border-radius: 999px !important;
+  font-weight: 600;
+}
+
+.mat-mdc-tab-header {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.mat-mdc-tab .mdc-tab__text-label {
+  font-weight: 600;
+}
+
+.mdc-tab-indicator__content--underline {
+  border-top-width: 3px !important;
+  border-radius: 3px 3px 0 0;
+  border-color: $bnp-green !important;
+}
+
+// ── Champs de formulaire ────────────────────────────────────────────────────────
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-focus-outline-color: #{$bnp-green};
+  --mdc-outlined-text-field-focus-label-text-color: #{$bnp-green-dark};
+  --mdc-outlined-text-field-outline-color: #c9d8d0;
+  --mdc-outlined-text-field-container-shape: 12px;
+  --mat-form-field-focus-select-arrow-color: #{$bnp-green};
+}
+
+// ── Boîtes de dialogue, menus, notifications ────────────────────────────────────
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 22px;
+  --mdc-dialog-container-color: #fff;
+  box-shadow: 0 30px 80px rgba(11, 61, 46, 0.28);
+}
+
+.mat-mdc-dialog-title {
+  color: $bnp-green-deep;
+  font-weight: 700;
+}
+
+.mat-mdc-menu-panel {
+  border-radius: 14px !important;
+  box-shadow: 0 12px 36px rgba(11, 61, 46, 0.18) !important;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #{$bnp-green-deep};
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #8fe3b9;
+  --mdc-snackbar-container-shape: 14px;
+}
+
+// ── Détails ─────────────────────────────────────────────────────────────────────
+::selection {
+  background: rgba(0, 145, 90, 0.22);
+}
+
+a {
+  color: $bnp-green-dark;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b7cdc2;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+
+  &:hover {
+    background: $bnp-green;
+    background-clip: content-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+// ── Pages de connexion / inscription ────────────────────────────────────────────
+app-login,
+app-register,
+app-pending-access {
+  background:
+    radial-gradient(700px 420px at 85% 10%, rgba(0, 145, 90, 0.35), transparent 60%),
+    radial-gradient(600px 400px at 10% 95%, rgba(0, 145, 90, 0.25), transparent 60%),
+    linear-gradient(160deg, $bnp-green-deep 0%, #0f5a40 55%, $bnp-green-dark 100%) !important;
+
+  .card {
+    background: #fff !important;
+    border-radius: 24px !important;
+    border-top: 4px solid $bnp-green;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35) !important;
+    animation: planit-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes planit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+// ══ Responsive ═══════════════════════════════════════════════════════════════════
+// Tablette et mobile : le menu devient une barre d'onglets fixée en bas de l'écran.
+@media (max-width: 840px) {
+  .content.mat-drawer-content,
+  mat-sidenav-content {
+    margin-left: 0 !important;
+    padding: 16px 14px 96px !important;
+  }
+
+  mat-sidenav.mat-drawer,
+  .mat-drawer.sidenav {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto !important;
+    height: 66px;
+    transform: none !important;
+    visibility: visible !important;
+    z-index: 20;
+    border: 1px solid var(--mat-sys-outline-variant) !important;
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 36px rgba(11, 61, 46, 0.28);
+    overflow: hidden;
+
+    .mat-drawer-inner-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .mat-mdc-nav-list {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-around;
+      align-items: center;
+      height: 66px;
+      padding: 0 6px;
+      gap: 2px;
+
+      .mat-mdc-list-item {
+        flex: 1 1 0;
+        width: auto !important;
+        min-width: 64px;
+        height: 54px;
+        margin: 0;
+        padding: 0 8px;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+
+        &:hover {
+          transform: none;
+        }
+
+        &.mdc-list-item--activated {
+          background: $bnp-green-soft;
+
+          &::before {
+            top: auto;
+            bottom: 3px;
+            left: 50%;
+            width: 18px;
+            height: 3px;
+            transform: translateX(-50%);
+            border-radius: 3px;
+          }
+        }
+
+        .mat-mdc-list-item-icon {
+          margin: 0 !important;
+        }
+
+        .mdc-list-item__content {
+          padding: 0 !important;
+          flex: 0 0 auto;
+        }
+
+        .mdc-list-item__primary-text {
+          font-size: 11px;
+          line-height: 14px;
+        }
+      }
+    }
+  }
+
+  // La barre du haut garde le logo et le compte, sans le bouton du menu devenu inutile.
+  mat-toolbar button[aria-label='Afficher ou masquer le menu'] {
+    display: none;
+  }
+
+  // Tableaux : défilement horizontal plutôt qu'une page qui déborde.
+  :has(> table.mat-mdc-table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.mat-mdc-table {
+    min-width: 680px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mat-mdc-form-field {
+    max-width: 100%;
+  }
+
+  .mat-mdc-card:hover {
+    transform: none;
+  }
+
+  .mat-mdc-dialog-container {
+    --mdc-dialog-container-shape: 18px;
+  }
+
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .mat-mdc-snack-bar-container {
+    margin-bottom: 92px !important; // au-dessus de la barre d'onglets
+  }
+
+  app-login,
+  app-register,
+  app-pending-access {
+    .card {
+      padding: 24px 20px !important;
+    }
+  }
+}
