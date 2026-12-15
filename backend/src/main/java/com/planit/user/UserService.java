@@ -49,15 +49,15 @@ public class UserService {
     }
 
     /**
-     * Crée l'utilisateur d'un nouveau pilote. Le mot de passe est géré par Keycloak : le hash « ! »
-     * ne correspond à aucun mot de passe (comme pour les utilisateurs repris de la migration V2).
+     * Crée l'utilisateur d'un nouveau pilote. Le mot de passe est géré par Keycloak : le compte Keycloak
+     * est lié à la première connexion (par l'e-mail).
      */
     @Transactional
     public User createPilotUser(String firstName, String lastName, String email) {
         if (repository.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("A user with email %s already exists".formatted(email));
         }
-        return repository.save(new User(lastName.trim(), firstName.trim(), normalize(email), "!", UserRole.PILOT));
+        return repository.save(new User(lastName.trim(), firstName.trim(), normalize(email), UserRole.PILOT));
     }
 
     @Transactional
