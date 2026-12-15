@@ -12,6 +12,7 @@ import {
   MaintenanceRequest,
   Me,
   Pilot,
+  RadarPosition,
   UpdateProfileRequest,
   UserProfile,
 } from './api.models';
@@ -64,6 +65,11 @@ export class PlanitApi {
 
   airports(): Observable<Airport[]> {
     return this.http.get<Airport[]>(`${this.baseUrl}/airports`);
+  }
+
+  /** Positions réelles (radar) des vols en cours. L'erreur est ignorée par l'appelant : la carte simule alors. */
+  radarPositions(): Observable<RadarPosition[]> {
+    return this.http.get<RadarPosition[]>(`${this.baseUrl}/radar/positions`, { context: formContext() });
   }
 
   me(): Observable<Me> {

@@ -11,6 +11,10 @@ export interface Airport {
   name: string;
   city: string;
   country: string;
+  /** Fuseau IANA, par exemple Europe/Paris. */
+  timezone: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface Aircraft {
@@ -90,6 +94,11 @@ export interface Flight {
   arrivalAirport: { id: number; iataCode: string; city: string };
   scheduledDeparture: string;
   scheduledArrival: string;
+  /** Retard en minutes (0 si à l'heure). */
+  delayMinutes: number;
+  /** Horaires prévus + retard : ce sont eux qui servent à situer l'avion en vol. */
+  estimatedDeparture: string;
+  estimatedArrival: string;
   aircraft: { id: number; registration: string; model: string } | null;
   captain: { id: number; fullName: string } | null;
   firstOfficer: { id: number; fullName: string } | null;
@@ -142,4 +151,20 @@ export interface ProblemDetail {
   status?: number;
   detail?: string;
   errors?: Record<string, string>;
+}
+
+/** Position réelle d'un vol lue sur le radar (GET /api/radar/positions). Seuls les vols retrouvés sont renvoyés. */
+export interface RadarPosition {
+  flightId: number;
+  flightNumber: string;
+  callsign: string;
+  latitude: number;
+  longitude: number;
+  /** Cap en degrés (0 = nord), null si inconnu. */
+  headingDegrees: number | null;
+  altitudeMeters: number | null;
+  speedMetersPerSecond: number | null;
+  onGround: boolean;
+  observedAt: string;
+  source: string;
 }

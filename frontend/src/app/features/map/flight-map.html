@@ -1,0 +1,30 @@
+<app-page-header title="Carte des vols" subtitle="Avions en vol en ce moment">
+  <span class="live-count">
+    <mat-icon>flight</mat-icon>
+    {{ live().length }} vol(s) en cours
+  </span>
+</app-page-header>
+
+<div class="map-wrapper">
+  <div #map class="map" role="application" aria-label="Carte des vols en cours"></div>
+
+  <span class="simulated" [class.real]="sourceLabel() === 'Positions réelles (OpenSky)'">
+    <mat-icon>{{ sourceLabel() === 'Positions réelles (OpenSky)' ? 'sensors' : 'science' }}</mat-icon>
+    {{ sourceLabel() }}
+  </span>
+
+  @if (loading()) {
+    <div class="overlay"><mat-spinner diameter="32" /></div>
+  } @else if (failed()) {
+    <div class="overlay message">
+      <mat-icon>cloud_off</mat-icon>
+      Les vols n'ont pas pu être chargés.
+      <button mat-button (click)="refresh()">Réessayer</button>
+    </div>
+  } @else if (live().length === 0) {
+    <div class="overlay message">
+      <mat-icon>flight_land</mat-icon>
+      Aucun vol en cours pour le moment.
+    </div>
+  }
+</div>

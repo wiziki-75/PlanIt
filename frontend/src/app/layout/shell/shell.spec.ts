@@ -32,7 +32,7 @@ describe('Shell', () => {
   it('shows the navigation and the connected user', async () => {
     const { html, sidenav } = await render({ roles: ['planner'] });
     expect(html.querySelector('.brand')?.textContent).toContain('PlanIt');
-    expect(html.querySelectorAll('mat-nav-list a').length).toBe(4);
+    expect(html.querySelectorAll('mat-nav-list a').length).toBe(5);
     expect(sidenav?.opened).toBe(true);
     expect(html.querySelector('.user')?.textContent).toContain('Planner Demo');
     expect(html.querySelector('.user')?.textContent).toContain('Planificateur');

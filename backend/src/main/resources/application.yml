@@ -35,6 +35,12 @@ planit:
     admin-client-id: planit-backend
     admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:planit-backend-dev-secret}
 
+  # Carte des vols : positions réelles lues sur OpenSky (gratuit, quota quotidien limité), retrouvées par numéro de vol.
+  radar:
+    enabled: ${RADAR_ENABLED:true}
+    opensky-url: ${OPENSKY_URL:https://opensky-network.org/api}
+    cache-seconds: ${RADAR_CACHE_SECONDS:120}
+
 springdoc:
   api-docs:
     path: /api-docs

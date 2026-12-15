@@ -38,7 +38,7 @@ class ApiIntegrationTests {
         mockMvc.perform(get("/api/airports")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(9)));
         mockMvc.perform(get("/api/aircraft")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(6)));
         mockMvc.perform(get("/api/pilots")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(7)));
-        mockMvc.perform(get("/api/flights")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(9)));
+        mockMvc.perform(get("/api/flights")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(13)));
     }
 
     @Test

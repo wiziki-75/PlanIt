@@ -40,6 +40,7 @@ export class Shell {
 
   protected readonly navItems: NavItem[] = [
     { path: '/flights', label: 'Vols', icon: 'flight_takeoff' },
+    { path: '/map', label: 'Carte', icon: 'public' },
     { path: '/aircraft', label: 'Flotte', icon: 'airplanemode_active' },
     { path: '/pilots', label: 'Pilotes', icon: 'badge' },
     { path: '/airports', label: 'Aéroports', icon: 'location_city' },
