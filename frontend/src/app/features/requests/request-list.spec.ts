@@ -39,6 +39,11 @@ describe('RequestList', () => {
     return fixture;
   }
 
+  const button = (f: { nativeElement: unknown }, label: string) =>
+    [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes(label),
+    )!;
+
   const text = (f: { nativeElement: unknown }) => (f.nativeElement as HTMLElement).textContent ?? '';
 
   it('lists the pending requests with accept and refuse buttons', async () => {
@@ -51,6 +56,20 @@ describe('RequestList', () => {
     expect(text(fixture)).toContain('Refuser');
   });
 
+  it('offers to create a request and sends it to the API', async () => {
+    const fixture = setup();
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    http.expectOne('/api/pilots').flush([{ id: 4, firstName: 'Lucas', lastName: 'Petit', active: true }]);
+    http.expectOne('/api/flights').flush([]);
+    await fixture.whenStable();
+
+    button(fixture, 'Nouvelle demande').click();
+
+    expect(open).toHaveBeenCalledOnce();
+    const data = open.mock.calls[0][1]!.data as { pilots: { id: number }[] };
+    expect(data.pilots.map((p) => p.id)).toEqual([4]);
+  });
+
   it('does not offer to decide to a pilot', async () => {
     const fixture = setup(['pilot']);
     await fixture.whenStable();
@@ -61,7 +80,7 @@ describe('RequestList', () => {
   it('marks a request as approved after accepting it', async () => {
     const fixture = setup();
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[mat-flat-button]')!.click();
+    button(fixture, 'Accepter').click();
 
     http.expectOne({ method: 'POST', url: '/api/crew-requests/7/approve' }).flush({ ...LEAVE, status: 'APPROVED' });
     await fixture.whenStable();
@@ -74,7 +93,7 @@ describe('RequestList', () => {
     const fixture = setup();
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[mat-flat-button]')!.click();
+    button(fixture, 'Accepter').click();
 
     http
       .expectOne('/api/crew-requests/7/approve')

@@ -8,6 +8,7 @@ import {
   AircraftType,
   Airport,
   CrewRequest,
+  CrewRequestInput,
   CrewRequestStatus,
   Flight,
   Maintenance,
@@ -91,6 +92,11 @@ export class PlanitApi {
   }
 
   /** Une absence est refusée (409) tant que le pilote est affecté à un vol : la page affiche l'avertissement. */
+  /** Le formulaire affiche lui-même l'erreur (ex. dates qui se chevauchent). */
+  createCrewRequest(input: CrewRequestInput): Observable<CrewRequest> {
+    return this.http.post<CrewRequest>(`${this.baseUrl}/crew-requests`, input, { context: formContext() });
+  }
+
   approveCrewRequest(id: number): Observable<CrewRequest> {
     return this.http.post<CrewRequest>(`${this.baseUrl}/crew-requests/${id}/approve`, {}, { context: formContext() });
   }

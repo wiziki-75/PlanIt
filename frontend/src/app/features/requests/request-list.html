@@ -1,7 +1,14 @@
 <app-page-header
   title="Demandes des pilotes"
   [subtitle]="pendingCount() ? pendingCount() + ' demande(s) en attente de réponse' : 'Congés, indisponibilités et vols'"
-/>
+>
+  @if (canCreate()) {
+    <button mat-flat-button (click)="create()" [disabled]="!formReady()">
+      <mat-icon>add</mat-icon>
+      Nouvelle demande
+    </button>
+  }
+</app-page-header>
 
 <div class="filters">
   <mat-form-field appearance="outline">
