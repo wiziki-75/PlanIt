@@ -69,6 +69,7 @@ public class OpenApiConfig {
                                 .description("Leave, unavailability and flight requests sent by pilots"),
                         new Tag().name("Airports").description("Airports served"),
                         new Tag().name("Users").description("Application users and their roles"),
+                        new Tag().name("Radar").description("Real positions of the flights in progress (OpenSky)"),
                         new Tag().name("Me").description("The connected user"),
                         new Tag().name("Auth").description("Public account creation")));
     }

@@ -278,3 +278,19 @@ export interface ProblemDetail {
   detail?: string;
   errors?: Record<string, string>;
 }
+
+/** Position réelle d'un vol lue sur le radar (GET /api/radar/positions). Seuls les vols retrouvés sont renvoyés. */
+export interface RadarPosition {
+  flightId: number;
+  flightNumber: string;
+  callsign: string;
+  latitude: number;
+  longitude: number;
+  /** Cap en degrés (0 = nord), null si inconnu. */
+  headingDegrees: number | null;
+  altitudeMeters: number | null;
+  speedMetersPerSecond: number | null;
+  onGround: boolean;
+  observedAt: string;
+  source: string;
+}
