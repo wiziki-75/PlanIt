@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -25,6 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>Lecture (GET) : tout utilisateur ayant un rôle PlanIt (admin, planner ou pilot).
  *       Un compte tout juste inscrit, sans rôle, n'accède qu'à /api/me.</li>
  *   <li>Utilisateurs (/api/users) : admin uniquement.</li>
+ *   <li>Compte désactivé (app_user.active = false) : 403 sur toute l'API.</li>
  *      <li>Mon profil (/api/me/profile) : tout rôle PlanIt, toujours sur son propre profil.</li>
  *   <li>Demandes des pilotes : un pilote gère les siennes ; approuver, refuser ou supprimer : planner ou admin.</li>
  *   <li>Toute autre écriture : planner ou admin.</li>
@@ -41,7 +43,7 @@ public class SecurityConfig {
     private static final String PILOT = UserRole.PILOT.name();
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, CurrentUser currentUser) throws Exception {
         http
                 // API sans état : pas de session ni de cookie, donc pas de CSRF.
                 .csrf(csrf -> csrf.disable())
@@ -71,7 +73,9 @@ public class SecurityConfig {
                         .accessDeniedHandler(ProblemResponses.forbidden()))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(ProblemResponses.unauthorized())
-                        .accessDeniedHandler(ProblemResponses.forbidden()));
+                        .accessDeniedHandler(ProblemResponses.forbidden()))
+                // Un compte désactivé par un admin n'a plus accès à rien, même avec un jeton valide.
+                .addFilterAfter(new DeactivatedAccountFilter(currentUser), AuthorizationFilter.class);
         return http.build();
     }
 

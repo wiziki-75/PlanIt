@@ -56,18 +56,16 @@ class BusinessRulesIntegrationTests {
     }
 
     @Test
-    void createsAUserWithoutExposingItsPassword() throws Exception {
+    void createsAUserWithoutAnyPassword() throws Exception {
         send(post("/api/users"), """
-                {"lastName": "Nouveau", "firstName": "Pilote", "email": "nouveau@planit.demo",
-                 "password": "S3cret!pass", "role": "PILOT"}""")
+                {"lastName": "Nouveau", "firstName": "Pilote", "email": "nouveau@planit.demo", "role": "PILOT"}""")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id", notNullValue()))
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
 
         send(post("/api/users"), """
-                {"lastName": "Doublon", "firstName": "X", "email": "NOUVEAU@planit.demo",
-                 "password": "S3cret!pass", "role": "PLANNER"}""")
+                {"lastName": "Doublon", "firstName": "X", "email": "NOUVEAU@planit.demo", "role": "PLANNER"}""")
                 .andExpect(status().isConflict());
     }
 
@@ -83,8 +81,7 @@ class BusinessRulesIntegrationTests {
     @Test
     void createsAPilotProfileForAPilotUser() throws Exception {
         long userId = id(send(post("/api/users"), """
-                {"lastName": "Garnier", "firstName": "Julie", "email": "julie.garnier@planit.demo",
-                 "password": "S3cret!pass", "role": "PILOT"}"""));
+                {"lastName": "Garnier", "firstName": "Julie", "email": "julie.garnier@planit.demo", "role": "PILOT"}"""));
         long typeId = aircraftTypeId("A320neo");
 
         send(post("/api/pilots"), """

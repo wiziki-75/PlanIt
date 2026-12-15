@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Utilisateur à l'origine de la requête, lu dans le jeton Keycloak.
- * Le compte Keycloak est relié à l'utilisateur PlanIt (table app_user) par son adresse e-mail.
+ * Le compte Keycloak est relié à l'utilisateur PlanIt (table app_user) par son identifiant Keycloak (keycloak_id).
  */
 @Component
 public class CurrentUser {
@@ -75,9 +75,24 @@ public class CurrentUser {
         return claim("family_name");
     }
 
-    /** Utilisateur PlanIt ayant la même adresse e-mail que le compte Keycloak. */
+    /**
+     * Utilisateur PlanIt relié au compte Keycloak du jeton.
+     * À la première connexion, il est retrouvé par son e-mail puis relié pour de bon par son keycloak_id :
+     * un autre compte Keycloak avec la même adresse ne pourra donc pas prendre sa place.
+     */
     public Optional<User> user() {
-        return email().flatMap(userRepository::findByEmailIgnoreCase);
+        Optional<String> keycloakId = claim("sub");
+        if (keycloakId.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<User> linked = userRepository.findByKeycloakId(keycloakId.get());
+        if (linked.isPresent()) {
+            return linked;
+        }
+        return email()
+                .flatMap(userRepository::findByEmailIgnoreCase)
+                .filter(user -> user.getKeycloakId() == null)
+                .filter(user -> userRepository.linkKeycloakAccount(user.getId(), keycloakId.get()) == 1);
     }
 
     public Optional<Pilot> pilot() {
@@ -87,7 +102,7 @@ public class CurrentUser {
     /** Profil pilote de l'utilisateur connecté ; 403 s'il n'en a pas. */
     public Pilot requirePilot() {
         return pilot().orElseThrow(() ->
-                new AccessDeniedException("No pilot profile is linked to your account (matched by email)"));
+                new AccessDeniedException("No pilot profile is linked to your account"));
     }
 
     private Optional<String> claim(String name) {

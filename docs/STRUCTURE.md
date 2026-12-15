@@ -128,7 +128,6 @@ Pourquoi un DTO ? L'entité reflète la base ; le DTO reflète ce dont le front 
 ### `config/`
 
 - [OpenApiConfig](../backend/src/main/java/com/planit/config/OpenApiConfig.java) configure la documentation, visible sur http://localhost:8080/swagger-ui.html (JSON : `/api-docs`, YAML : `/api-docs.yaml`). Les réponses d'erreur 400/404/409/422/500 y sont ajoutées automatiquement à chaque endpoint ; il suffit d'annoter les contrôleurs avec `@Operation` et les DTO avec `@Schema`.
-- [PasswordConfig](../backend/src/main/java/com/planit/config/PasswordConfig.java) fournit le hachage BCrypt des mots de passe : l'API ne stocke ni ne renvoie jamais un mot de passe en clair.
 
 ### Base de données : Flyway
 
@@ -262,7 +261,8 @@ Tout est dans le package [security/](../backend/src/main/java/com/planit/securit
 |---|---|
 | `SecurityConfig` | Droits par URL et par rôle, CORS, API sans session |
 | `KeycloakRoleConverter` | Lit les rôles du realm dans le jeton (`realm_access.roles`) et en fait `ROLE_ADMIN`, `ROLE_PLANNER`, `ROLE_PILOT` |
-| `CurrentUser` | L'utilisateur connecté, relié à l'utilisateur PlanIt (`app_user`) **par son e-mail** |
+| `CurrentUser` | L'utilisateur connecté, relié à l'utilisateur PlanIt (`app_user`) **par son `keycloak_id`** (retrouvé par l'e-mail à la première connexion) |
+| `DeactivatedAccountFilter` | Refuse (403) toute requête d'un compte désactivé par un admin (`app_user.active = false`) |
 | `MeController` | `GET /api/me` : identité, rôles, `userId` et `pilotId` de l'utilisateur connecté |
 | `RegistrationController` | `POST /api/auth/register`, public : crée le compte (sans rôle) avec `KeycloakAdminClient` ; 409 avec `field` si l'identifiant ou l'e-mail est déjà pris |
 

@@ -26,22 +26,28 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    /** Hash BCrypt : le mot de passe en clair n'est jamais stocké. */
-    @Column(name = "password_hash", nullable = false)
-    private String passwordHash;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
 
+    /**
+     * Identifiant du compte Keycloak (claim « sub »), renseigné à la première connexion.
+     * Écrit uniquement par {@link UserRepository#linkKeycloakAccount} : jamais écrasé par une mise à jour.
+     */
+    @Column(name = "keycloak_id", unique = true, insertable = false, updatable = false)
+    private String keycloakId;
+
+    /** Faux : compte désactivé, gardé en base avec son historique mais sans accès à PlanIt. */
+    @Column(nullable = false)
+    private boolean active = true;
+
     protected User() {
     }
 
-    public User(String lastName, String firstName, String email, String passwordHash, UserRole role) {
+    public User(String lastName, String firstName, String email, UserRole role) {
         this.lastName = lastName;
         this.firstName = firstName;
         this.email = email;
-        this.passwordHash = passwordHash;
         this.role = role;
     }
 
@@ -52,8 +58,12 @@ public class User {
         this.role = role;
     }
 
-    public void changePasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void reactivate() {
+        this.active = true;
     }
 
     public String getFullName() {
@@ -76,11 +86,15 @@ public class User {
         return email;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-
     public UserRole getRole() {
         return role;
+    }
+
+    public String getKeycloakId() {
+        return keycloakId;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 }

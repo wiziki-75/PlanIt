@@ -23,7 +23,7 @@ public class MeController {
     @GetMapping
     @Transactional(readOnly = true)
     @Operation(summary = "Get the connected user",
-            description = "Identity from the Keycloak token, with the PlanIt user and pilot profile matched by email.")
+            description = "Identity from the Keycloak token, with the PlanIt user and pilot profile linked to the Keycloak account.")
     public MeDto me() {
         var user = currentUser.user();
         return new MeDto(

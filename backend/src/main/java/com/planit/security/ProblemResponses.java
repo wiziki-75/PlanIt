@@ -35,6 +35,12 @@ final class ProblemResponses {
                 "Your role does not allow this operation", "urn:planit:error:forbidden");
     }
 
+    /** 403 : compte désactivé par un administrateur. */
+    static void deactivated(HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.FORBIDDEN, "Forbidden", "This account is deactivated",
+                "urn:planit:error:account-deactivated");
+    }
+
     private static void write(HttpServletResponse response, HttpStatus status, String title, String detail,
                               String type) throws IOException {
         response.setStatus(status.value());

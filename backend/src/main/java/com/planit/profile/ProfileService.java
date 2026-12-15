@@ -34,7 +34,7 @@ public class ProfileService {
 
     private User requireUser() {
         return currentUser.user().orElseThrow(() ->
-                new AccessDeniedException("No PlanIt user is linked to your account (matched by email)"));
+                new AccessDeniedException("No PlanIt user is linked to your account"));
     }
 
     private ProfileDto toDto(User user) {

@@ -6,31 +6,31 @@
 -- Mot de passe de tous les utilisateurs de démo : planit
 
 INSERT INTO airport (iata_code, name, city, country, timezone, latitude, longitude) VALUES
-    ('CDG', 'Aéroport Paris-Charles de Gaulle', 'Paris', 'France', 'Europe/Paris', 49.009722, 2.547778),
-    ('ORY', 'Aéroport Paris-Orly', 'Paris', 'France', 'Europe/Paris', 48.723333, 2.379444),
-    ('NCE', 'Aéroport Nice Côte d''Azur', 'Nice', 'France', 'Europe/Paris', 43.665278, 7.215000),
-    ('LYS', 'Aéroport Lyon-Saint Exupéry', 'Lyon', 'France', 'Europe/Paris', 45.726389, 5.090833),
-    ('TLS', 'Aéroport Toulouse-Blagnac', 'Toulouse', 'France', 'Europe/Paris', 43.629444, 1.367778),
-    ('CMN', 'Aéroport Mohammed V', 'Casablanca', 'Maroc', 'Africa/Casablanca', 33.367500, -7.589722),
-    ('LHR', 'London Heathrow Airport', 'Londres', 'Royaume-Uni', 'Europe/London', 51.470000, -0.454167),
-    ('MAD', 'Aeropuerto Adolfo Suárez Madrid-Barajas', 'Madrid', 'Espagne', 'Europe/Madrid', 40.472222, -3.560833),
-    ('JFK', 'John F. Kennedy International Airport', 'New York', 'États-Unis', 'America/New_York', 40.639722, -73.778889)
-ON CONFLICT (iata_code) DO UPDATE
-    SET timezone  = EXCLUDED.timezone,
-        latitude  = EXCLUDED.latitude,
-        longitude = EXCLUDED.longitude
-    WHERE airport.latitude IS NULL;
+                                                                                        ('CDG', 'Aéroport Paris-Charles de Gaulle', 'Paris', 'France', 'Europe/Paris', 49.009722, 2.547778),
+                                                                                        ('ORY', 'Aéroport Paris-Orly', 'Paris', 'France', 'Europe/Paris', 48.723333, 2.379444),
+                                                                                        ('NCE', 'Aéroport Nice Côte d''Azur', 'Nice', 'France', 'Europe/Paris', 43.665278, 7.215000),
+                                                                                        ('LYS', 'Aéroport Lyon-Saint Exupéry', 'Lyon', 'France', 'Europe/Paris', 45.726389, 5.090833),
+                                                                                        ('TLS', 'Aéroport Toulouse-Blagnac', 'Toulouse', 'France', 'Europe/Paris', 43.629444, 1.367778),
+                                                                                        ('CMN', 'Aéroport Mohammed V', 'Casablanca', 'Maroc', 'Africa/Casablanca', 33.367500, -7.589722),
+                                                                                        ('LHR', 'London Heathrow Airport', 'Londres', 'Royaume-Uni', 'Europe/London', 51.470000, -0.454167),
+                                                                                        ('MAD', 'Aeropuerto Adolfo Suárez Madrid-Barajas', 'Madrid', 'Espagne', 'Europe/Madrid', 40.472222, -3.560833),
+                                                                                        ('JFK', 'John F. Kennedy International Airport', 'New York', 'États-Unis', 'America/New_York', 40.639722, -73.778889)
+    ON CONFLICT (iata_code) DO UPDATE
+                                   SET timezone  = EXCLUDED.timezone,
+                                   latitude  = EXCLUDED.latitude,
+                                   longitude = EXCLUDED.longitude
+                               WHERE airport.latitude IS NULL;
 
 INSERT INTO aircraft_type (name, manufacturer, seat_count, hourly_fuel_consumption, range_km) VALUES
-    ('A320neo', 'Airbus', 186, 2600, 6300),
-    ('A321neo', 'Airbus', 220, 2900, 7400),
-    ('A350-900', 'Airbus', 324, 7300, 15000),
-    ('737-800', 'Boeing', 189, 3100, 5400),
-    ('72-600', 'ATR', 70, 900, 1500)
-ON CONFLICT ON CONSTRAINT uk_aircraft_type_name DO UPDATE
-    SET hourly_fuel_consumption = EXCLUDED.hourly_fuel_consumption,
-        range_km                = EXCLUDED.range_km
-    WHERE aircraft_type.range_km IS NULL;
+                                                                                                  ('A320neo', 'Airbus', 186, 2600, 6300),
+                                                                                                  ('A321neo', 'Airbus', 220, 2900, 7400),
+                                                                                                  ('A350-900', 'Airbus', 324, 7300, 15000),
+                                                                                                  ('737-800', 'Boeing', 189, 3100, 5400),
+                                                                                                  ('72-600', 'ATR', 70, 900, 1500)
+    ON CONFLICT ON CONSTRAINT uk_aircraft_type_name DO UPDATE
+                                                           SET hourly_fuel_consumption = EXCLUDED.hourly_fuel_consumption,
+                                                           range_km                = EXCLUDED.range_km
+                                                       WHERE aircraft_type.range_km IS NULL;
 
 INSERT INTO aircraft (registration, aircraft_type_id, in_service_date, flight_hours, active)
 SELECT a.registration, t.id, a.in_service_date, a.flight_hours, a.active
@@ -43,24 +43,22 @@ FROM (VALUES
           ('F-PLD1', 'ATR', '72-600', DATE '2010-03-08', 39870.0, FALSE)
      ) AS a (registration, manufacturer, model, in_service_date, flight_hours, active)
          JOIN aircraft_type t ON t.manufacturer = a.manufacturer AND t.name = a.model
-ON CONFLICT (registration) DO UPDATE
-    SET in_service_date = EXCLUDED.in_service_date,
-        flight_hours    = EXCLUDED.flight_hours
-    WHERE aircraft.in_service_date IS NULL;
+    ON CONFLICT (registration) DO UPDATE
+                                      SET in_service_date = EXCLUDED.in_service_date,
+                                      flight_hours    = EXCLUDED.flight_hours
+                                  WHERE aircraft.in_service_date IS NULL;
 
-INSERT INTO app_user (last_name, first_name, email, password_hash, role) VALUES
-    ('Demo', 'Admin', 'admin@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'ADMIN'),
-    ('Demo', 'Planner', 'planner@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PLANNER'),
-    ('Martin', 'Claire', 'claire.martin@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('Benali', 'Karim', 'karim.benali@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('Durand', 'Sophie', 'sophie.durand@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('Petit', 'Lucas', 'lucas.petit@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('Moreau', 'Inès', 'ines.moreau@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('Leroy', 'Thomas', 'thomas.leroy@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT'),
-    ('El Amrani', 'Yasmine', 'yasmine.elamrani@planit.demo', '$2a$10$Nvm/fdyVeZmLYQeyjU3UHeC.GWM1FYxnt6iBIppbkOSXJ2lFF8BEq', 'PILOT')
-ON CONFLICT (email) DO UPDATE
-    SET password_hash = EXCLUDED.password_hash
-    WHERE app_user.password_hash = '!';
+INSERT INTO app_user (last_name, first_name, email, role) VALUES
+                                                              ('Demo', 'Admin', 'admin@planit.demo', 'ADMIN'),
+                                                              ('Demo', 'Planner', 'planner@planit.demo', 'PLANNER'),
+                                                              ('Martin', 'Claire', 'claire.martin@planit.demo', 'PILOT'),
+                                                              ('Benali', 'Karim', 'karim.benali@planit.demo', 'PILOT'),
+                                                              ('Durand', 'Sophie', 'sophie.durand@planit.demo', 'PILOT'),
+                                                              ('Petit', 'Lucas', 'lucas.petit@planit.demo', 'PILOT'),
+                                                              ('Moreau', 'Inès', 'ines.moreau@planit.demo', 'PILOT'),
+                                                              ('Leroy', 'Thomas', 'thomas.leroy@planit.demo', 'PILOT'),
+                                                              ('El Amrani', 'Yasmine', 'yasmine.elamrani@planit.demo', 'PILOT')
+    ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO pilot (user_id, license_number, birth_date, rank, medical_expiry_date, flight_hours)
 SELECT u.id, p.license_number, p.birth_date, p.rank, CURRENT_DATE + p.medical_days, p.flight_hours
@@ -74,11 +72,11 @@ FROM (VALUES
           ('yasmine.elamrani@planit.demo', 'FR-CPL-0007', DATE '1993-12-04', 'FIRST_OFFICER', 270, 3315.0)
      ) AS p (email, license_number, birth_date, rank, medical_days, flight_hours)
          JOIN app_user u ON u.email = p.email
-ON CONFLICT (license_number) DO UPDATE
-    SET birth_date          = EXCLUDED.birth_date,
-        medical_expiry_date = EXCLUDED.medical_expiry_date,
-        flight_hours        = EXCLUDED.flight_hours
-    WHERE pilot.birth_date IS NULL;
+    ON CONFLICT (license_number) DO UPDATE
+                                        SET birth_date          = EXCLUDED.birth_date,
+                                        medical_expiry_date = EXCLUDED.medical_expiry_date,
+                                        flight_hours        = EXCLUDED.flight_hours
+                                    WHERE pilot.birth_date IS NULL;
 
 INSERT INTO pilot_qualification (pilot_id, aircraft_type_id)
 SELECT p.id, t.id
@@ -93,7 +91,7 @@ FROM (VALUES
      ) AS q (license_number, type_name)
          JOIN pilot p ON p.license_number = q.license_number
          JOIN aircraft_type t ON t.name = q.type_name
-ON CONFLICT DO NOTHING;
+    ON CONFLICT DO NOTHING;
 
 WITH demo_flight (flight_number, dep, arr, day_offset, dep_time, duration, registration, captain, first_officer, status, delay) AS (
     VALUES
@@ -145,7 +143,7 @@ FROM (VALUES
           ('PL302', 'ECONOMY', 149.00, 170), ('PL302', 'BUSINESS', 499.00, 18)
      ) AS v (flight_number, cabin_class, price, seats_sold)
          JOIN flight f ON f.flight_number = v.flight_number
-ON CONFLICT ON CONSTRAINT uk_fare_flight_class DO NOTHING;
+    ON CONFLICT ON CONSTRAINT uk_fare_flight_class DO NOTHING;
 
 INSERT INTO maintenance (aircraft_id, start_at, end_at, type, status, description, comment)
 SELECT ac.id,

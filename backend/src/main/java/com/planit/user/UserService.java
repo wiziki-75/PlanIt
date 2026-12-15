@@ -6,8 +6,8 @@ import com.planit.common.BusinessRuleException;
 import com.planit.common.ConflictException;
 import com.planit.common.ResourceNotFoundException;
 import com.planit.pilot.PilotRepository;
+import com.planit.security.CurrentUser;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,12 +17,12 @@ public class UserService {
 
     private final UserRepository repository;
     private final PilotRepository pilotRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final CurrentUser currentUser;
 
-    public UserService(UserRepository repository, PilotRepository pilotRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository repository, PilotRepository pilotRepository, CurrentUser currentUser) {
         this.repository = repository;
         this.pilotRepository = pilotRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.currentUser = currentUser;
     }
 
     public List<UserDto> findAll(UserRole role) {
@@ -41,14 +41,10 @@ public class UserService {
 
     @Transactional
     public UserDto create(UserRequest request) {
-        if (request.password() == null || request.password().isBlank()) {
-            throw new BusinessRuleException("A password is required to create a user");
-        }
         if (repository.existsByEmailIgnoreCase(request.email())) {
             throw new ConflictException("A user with email %s already exists".formatted(request.email()));
         }
-        User user = new User(request.lastName(), request.firstName(), normalize(request.email()),
-                passwordEncoder.encode(request.password()), request.role());
+        User user = new User(request.lastName(), request.firstName(), normalize(request.email()), request.role());
         return UserDto.from(repository.save(user));
     }
 
@@ -65,9 +61,22 @@ public class UserService {
         return UserDto.from(user);
     }
 
+    /** Le compte reste en base avec son historique, mais n'a plus accès à PlanIt. */
     @Transactional
-    public void changePassword(Long id, PasswordChangeRequest request) {
-        getEntity(id).changePasswordHash(passwordEncoder.encode(request.password()));
+    public UserDto deactivate(Long id) {
+        User user = getEntity(id);
+        if (currentUser.user().map(User::getId).filter(id::equals).isPresent()) {
+            throw new BusinessRuleException("You cannot deactivate your own account");
+        }
+        user.deactivate();
+        return UserDto.from(user);
+    }
+
+    @Transactional
+    public UserDto reactivate(Long id) {
+        User user = getEntity(id);
+        user.reactivate();
+        return UserDto.from(user);
     }
 
     @Transactional
