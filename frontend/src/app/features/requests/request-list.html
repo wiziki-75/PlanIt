@@ -1,0 +1,76 @@
+<app-page-header
+  title="Demandes des pilotes"
+  [subtitle]="pendingCount() ? pendingCount() + ' demande(s) en attente de réponse' : 'Congés, indisponibilités et vols'"
+/>
+
+<div class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select [ngModel]="status()" (ngModelChange)="status.set($event)">
+      <mat-option value="ALL">Toutes</mat-option>
+      @for (s of statuses; track s[0]) {
+        <mat-option [value]="s[0]">{{ s[1].label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed()) {
+  <app-empty-state icon="cloud_off" message="Les demandes n'ont pas pu être chargées." />
+} @else if (requests().length === 0) {
+  <app-empty-state icon="inbox" message="Aucune demande pour l'instant." />
+} @else if (visible().length === 0) {
+  <app-empty-state icon="task_alt" message="Aucune demande ne correspond à ce statut.">
+    <button mat-button (click)="status.set('ALL')">Voir toutes les demandes</button>
+  </app-empty-state>
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="visible()">
+      <ng-container matColumnDef="pilot">
+        <th mat-header-cell *matHeaderCellDef>Pilote</th>
+        <td mat-cell *matCellDef="let r">
+          <a [routerLink]="['/pilots', r.pilot.id]"><strong>{{ r.pilot.fullName }}</strong></a>
+          <div class="muted">envoyée le {{ r.createdAt | date: 'dd/MM/yyyy' }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Demande</th>
+        <td mat-cell *matCellDef="let r">{{ type(r) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="period">
+        <th mat-header-cell *matHeaderCellDef>Période ou vol</th>
+        <td mat-cell *matCellDef="let r">
+          @if (r.flight) {
+            <strong>{{ r.flight.flightNumber }}</strong>
+            <div class="muted">{{ r.flight.scheduledDeparture | date: 'EEE d MMM, HH:mm' }}</div>
+          } @else if (r.startDate) {
+            du {{ r.startDate | date: 'dd/MM/yyyy' }} au {{ r.endDate | date: 'dd/MM/yyyy' }}
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>Message</th>
+        <td mat-cell *matCellDef="let r" class="message">{{ r.message || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Statut</th>
+        <td mat-cell *matCellDef="let r">
+          <app-status-badge [label]="badge(r).label" [tone]="badge(r).tone" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let r" class="actions-cell">
+          @if (canDecide() && r.status === 'PENDING') {
+            <button mat-flat-button (click)="approve(r)">Accepter</button>
+            <button mat-stroked-button (click)="reject(r)">Refuser</button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+}

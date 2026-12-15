@@ -1,5 +1,7 @@
 import {
   AircraftStatus,
+  CrewRequestStatus,
+  CrewRequestType,
   FlightStatus,
   MaintenanceStatus,
   MaintenanceType,
@@ -7,6 +9,7 @@ import {
   UserRole,
 } from '../core/api/api.models';
 import { BadgeTone } from './components/status-badge/status-badge';
+import type { MedicalStatus } from '../features/profile/profile.rules';
 
 /** Libellés français des valeurs renvoyées par l'API (le code reste en anglais). */
 
@@ -50,4 +53,25 @@ export const USER_ROLE: Record<UserRole, string> = {
   ADMIN: 'Administrateur',
   PLANNER: 'Planificateur',
   PILOT: 'Pilote',
+};
+
+export const CREW_REQUEST_TYPE: Record<CrewRequestType, string> = {
+  LEAVE: 'Congé',
+  SICK_LEAVE: 'Arrêt maladie',
+  UNAVAILABILITY: 'Indisponibilité',
+  FLIGHT_ASSIGNMENT: 'Demande de vol',
+  FLIGHT_WITHDRAWAL: 'Retrait d’un vol',
+};
+
+export const CREW_REQUEST_STATUS: Record<CrewRequestStatus, { label: string; tone: BadgeTone }> = {
+  PENDING: { label: 'En attente', tone: 'warning' },
+  APPROVED: { label: 'Acceptée', tone: 'success' },
+  REJECTED: { label: 'Refusée', tone: 'danger' },
+  CANCELLED: { label: 'Annulée', tone: 'neutral' },
+};
+
+export const MEDICAL_STATUS: Record<MedicalStatus, { label: string; tone: BadgeTone }> = {
+  VALID: { label: 'Valide', tone: 'success' },
+  EXPIRING_SOON: { label: 'Expire bientôt', tone: 'warning' },
+  EXPIRED: { label: 'Expirée', tone: 'danger' },
 };

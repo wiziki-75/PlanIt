@@ -42,6 +42,7 @@ export class Shell {
     { path: '/flights', label: 'Vols', icon: 'flight_takeoff' },
     { path: '/aircraft', label: 'Flotte', icon: 'airplanemode_active' },
     { path: '/pilots', label: 'Pilotes', icon: 'badge' },
+    { path: '/requests', label: 'Demandes', icon: 'inbox' },
     { path: '/airports', label: 'Aéroports', icon: 'location_city' },
   ];
 

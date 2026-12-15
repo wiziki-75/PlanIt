@@ -19,20 +19,14 @@ import { PlanitApi } from '../../core/api/planit-api';
 import { NotificationService } from '../../core/notification/notification.service';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../shared/components/page-header/page-header';
-import { BadgeTone, StatusBadge } from '../../shared/components/status-badge/status-badge';
-import { PILOT_RANK, USER_ROLE } from '../../shared/labels';
+import { StatusBadge } from '../../shared/components/status-badge/status-badge';
+import { MEDICAL_STATUS, PILOT_RANK, USER_ROLE } from '../../shared/labels';
 import { load } from '../../shared/load';
-import { ageFrom, daysUntil, MedicalStatus, medicalStatus } from './profile.rules';
+import { ageFrom, daysUntil, medicalStatus } from './profile.rules';
 
 /** Lettres (accents compris), espaces, traits d'union et apostrophes. */
 const NAME_PATTERN = /^\p{L}[\p{L} '’-]*$/u;
 const NAME_MAX_LENGTH = 100;
-
-const MEDICAL_STATUS: Record<MedicalStatus, { label: string; tone: BadgeTone }> = {
-  VALID: { label: 'Valide', tone: 'success' },
-  EXPIRING_SOON: { label: 'Expire bientôt', tone: 'warning' },
-  EXPIRED: { label: 'Expirée', tone: 'danger' },
-};
 
 /** Valide un nom après suppression des espaces autour (« Martin » et « Martin  » sont acceptés). */
 function nameValidator(control: AbstractControl<string>): ValidationErrors | null {

@@ -34,8 +34,10 @@ public class PilotController {
     public List<PilotDto> findAll(
             @Parameter(description = "Only pilots with this rank") @RequestParam(required = false) PilotRank rank,
             @Parameter(description = "Only pilots qualified on this aircraft type")
-            @RequestParam(required = false) Long aircraftTypeId) {
-        return service.findAll(rank, aircraftTypeId);
+            @RequestParam(required = false) Long aircraftTypeId,
+            @Parameter(description = "Only active (true) or deactivated (false) pilots")
+            @RequestParam(required = false) Boolean active) {
+        return service.findAll(rank, aircraftTypeId, active);
     }
 
     @GetMapping("/{id}")
@@ -47,7 +49,8 @@ public class PilotController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create the pilot profile of a user",
-            description = "The user must have the PILOT role and no pilot profile yet.")
+            description = "Give userId (a PILOT user without profile) or firstName, lastName and email to create "
+                    + "the user too (409 if the email is already used). The Keycloak account is created separately.")
     public PilotDto create(@Valid @RequestBody PilotRequest request) {
         return service.create(request);
     }
@@ -56,6 +59,19 @@ public class PilotController {
     @Operation(summary = "Update a pilot", description = "Replaces the qualifications with qualificationIds.")
     public PilotDto update(@PathVariable Long id, @Valid @RequestBody PilotRequest request) {
         return service.update(id, request);
+    }
+
+    @PostMapping("/{id}/deactivate")
+    @Operation(summary = "Deactivate a pilot",
+            description = "The pilot is kept with the flight history but can no longer be assigned to flights.")
+    public PilotDto deactivate(@PathVariable Long id) {
+        return service.deactivate(id);
+    }
+
+    @PostMapping("/{id}/reactivate")
+    @Operation(summary = "Reactivate a deactivated pilot")
+    public PilotDto reactivate(@PathVariable Long id) {
+        return service.reactivate(id);
     }
 
     @DeleteMapping("/{id}")

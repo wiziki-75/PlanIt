@@ -59,6 +59,16 @@ export const routes: Routes = [
             loadComponent: () => import('./features/pilots/pilot-list').then((m) => m.PilotList),
           },
           {
+            path: 'pilots/:id',
+            title: 'Fiche pilote · PlanIt',
+            loadComponent: () => import('./features/pilots/pilot-detail').then((m) => m.PilotDetail),
+          },
+          {
+            path: 'requests',
+            title: 'Demandes · PlanIt',
+            loadComponent: () => import('./features/requests/request-list').then((m) => m.RequestList),
+          },
+          {
             path: 'airports',
             title: 'Aéroports · PlanIt',
             loadComponent: () => import('./features/airports/airport-list').then((m) => m.AirportList),

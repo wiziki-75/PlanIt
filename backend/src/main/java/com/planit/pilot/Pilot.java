@@ -48,6 +48,10 @@ public class Pilot {
     @Column(name = "flight_hours", nullable = false)
     private BigDecimal flightHours;
 
+    /** Faux quand le pilote est désactivé : il ne peut plus être affecté à un vol. */
+    @Column(nullable = false)
+    private boolean active = true;
+
     @ManyToMany
     @JoinTable(name = "pilot_qualification",
             joinColumns = @JoinColumn(name = "pilot_id"),
@@ -72,6 +76,10 @@ public class Pilot {
         this.flightHours = flightHours;
         this.qualifications.clear();
         this.qualifications.addAll(qualifications);
+    }
+
+    public void changeActive(boolean active) {
+        this.active = active;
     }
 
     /** Le certificat médical est-il valide à cette date ? */
@@ -113,6 +121,10 @@ public class Pilot {
 
     public BigDecimal getFlightHours() {
         return flightHours;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public Set<AircraftType> getQualifications() {
