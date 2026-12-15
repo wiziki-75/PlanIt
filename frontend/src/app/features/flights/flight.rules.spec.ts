@@ -4,9 +4,11 @@ import {
   ConflictCode,
   flightConflicts,
   flightDuration,
+  isCancellable,
   FlightDraft,
   overlaps,
   pilotConflicts,
+  releasedResources,
   PlanningContext,
   RuleAirport,
   scheduleConflicts,
@@ -367,6 +369,26 @@ describe('flight rules', () => {
     it('frees the crew of a cancelled flight', () => {
       const cancelled = flight({ status: 'CANCELLED' });
       expect(pilotConflicts(CAPTAIN, 'captain', draft(), aircraft(), context({ flights: [cancelled] }))).toEqual([]);
+    });
+  });
+
+  describe('cancellation', () => {
+    it('cancels only flights that have not left yet', () => {
+      for (const status of ['SCHEDULED', 'DELAYED', 'BOARDING'] as const) {
+        expect(isCancellable({ status })).toBe(true);
+      }
+      for (const status of ['DEPARTED', 'ARRIVED', 'CANCELLED'] as const) {
+        expect(isCancellable({ status })).toBe(false);
+      }
+    });
+
+    it('lists the aircraft and crew freed by the cancellation', () => {
+      expect(releasedResources(flight())).toEqual([
+        'Avion F-PLA1',
+        'Claire Martin (commandant de bord)',
+        'Hugo Bernard (copilote)',
+      ]);
+      expect(releasedResources(flight({ aircraft: null, captain: null, firstOfficer: null }))).toEqual([]);
     });
   });
 

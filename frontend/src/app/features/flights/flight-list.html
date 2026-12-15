@@ -148,6 +148,12 @@
               <mat-icon>edit</mat-icon>
               <span>Modifier / affecter</span>
             </button>
+            @if (cancellable(flight)) {
+              <button mat-menu-item (click)="cancel(flight)">
+                <mat-icon>cancel</mat-icon>
+                <span>Annuler le vol</span>
+              </button>
+            }
           </mat-menu>
         </td>
       </ng-container>

@@ -267,6 +267,26 @@ export function isValidSlot(slot: FlightSlot): boolean {
   return start !== null && end !== null && end > start;
 }
 
+/** Statuts où le vol n'est pas encore parti : seuls ceux-là peuvent être annulés. */
+export const CANCELLABLE_STATUSES: readonly FlightStatus[] = ['SCHEDULED', 'DELAYED', 'BOARDING'];
+
+/** Un vol peut être annulé tant qu'il n'est ni parti, ni arrivé, ni déjà annulé. */
+export function isCancellable(flight: Pick<Flight, 'status'>): boolean {
+  return CANCELLABLE_STATUSES.includes(flight.status);
+}
+
+/**
+ * Ressources libérées par l'annulation, pour prévenir avant de confirmer.
+ * Ex. « F-PLA1 », « Claire Martin (commandant) », « Hugo Bernard (copilote) ».
+ */
+export function releasedResources(flight: Flight): string[] {
+  const resources: string[] = [];
+  if (flight.aircraft) resources.push(`Avion ${flight.aircraft.registration}`);
+  if (flight.captain) resources.push(`${flight.captain.fullName} (commandant de bord)`);
+  if (flight.firstOfficer) resources.push(`${flight.firstOfficer.fullName} (copilote)`);
+  return resources;
+}
+
 /** Durée lisible entre deux instants, ex. « 1 h 30 », « 45 min », « 8 h ». Null si le créneau est invalide. */
 export function flightDuration(departure: string, arrival: string): string | null {
   const start = time(departure);

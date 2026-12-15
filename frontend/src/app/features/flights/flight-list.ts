@@ -19,6 +19,7 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { FLIGHT_STATUS } from '../../shared/labels';
 import { load } from '../../shared/load';
 import { FlightActions } from './flight-actions';
+import { isCancellable } from './flight.rules';
 import {
   defaultFlightFilters,
   FlightListFilters,
@@ -97,6 +98,14 @@ export class FlightList {
 
   protected edit(flight: Flight): void {
     this.actions.edit({ ...this.formData(), flight }).subscribe(() => this.flights.reload());
+  }
+
+  protected cancel(flight: Flight): void {
+    this.actions.cancel(flight).subscribe(() => this.flights.reload());
+  }
+
+  protected cancellable(flight: Flight): boolean {
+    return isCancellable(flight);
   }
 
   private formData() {
