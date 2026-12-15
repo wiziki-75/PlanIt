@@ -23,7 +23,7 @@ const LEAVE: CrewRequest = {
 describe('RequestList', () => {
   let http: HttpTestingController;
 
-  function setup(roles: ('admin' | 'planner' | 'pilot')[] = ['planner']) {
+  function setup(roles: ('admin' | 'planner' | 'pilot')[] = ['admin']) {
     TestBed.configureTestingModule({
       imports: [RequestList],
       providers: [
@@ -39,6 +39,11 @@ describe('RequestList', () => {
     return fixture;
   }
 
+  const button = (f: { nativeElement: unknown }, label: string) =>
+    [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes(label),
+    )!;
+
   const text = (f: { nativeElement: unknown }) => (f.nativeElement as HTMLElement).textContent ?? '';
 
   it('lists the pending requests with accept and refuse buttons', async () => {
@@ -51,6 +56,34 @@ describe('RequestList', () => {
     expect(text(fixture)).toContain('Refuser');
   });
 
+  it('offers a pilot to create a request for themselves', async () => {
+    const fixture = setup(['pilot']);
+    const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    http.expectOne('/api/me').flush({ roles: ['pilot'], pilotId: 4 });
+    http.expectOne('/api/flights').flush([]);
+    await fixture.whenStable();
+
+    button(fixture, 'Nouvelle demande').click();
+
+    expect(open).toHaveBeenCalledOnce();
+    const data = open.mock.calls[0][1]!.data as { pilotId: number };
+    expect(data.pilotId).toBe(4);
+  });
+
+  it('does not offer to create a request to a planner', async () => {
+    const fixture = setup(['planner']);
+    await fixture.whenStable();
+
+    expect(text(fixture)).not.toContain('Nouvelle demande');
+  });
+
+  it('does not offer to decide to a planner', async () => {
+    const fixture = setup(['planner']);
+    await fixture.whenStable();
+
+    expect(text(fixture)).not.toContain('Accepter');
+  });
+
   it('does not offer to decide to a pilot', async () => {
     const fixture = setup(['pilot']);
     await fixture.whenStable();
@@ -61,7 +94,7 @@ describe('RequestList', () => {
   it('marks a request as approved after accepting it', async () => {
     const fixture = setup();
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[mat-flat-button]')!.click();
+    button(fixture, 'Accepter').click();
 
     http.expectOne({ method: 'POST', url: '/api/crew-requests/7/approve' }).flush({ ...LEAVE, status: 'APPROVED' });
     await fixture.whenStable();
@@ -74,7 +107,7 @@ describe('RequestList', () => {
     const fixture = setup();
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
     await fixture.whenStable();
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[mat-flat-button]')!.click();
+    button(fixture, 'Accepter').click();
 
     http
       .expectOne('/api/crew-requests/7/approve')

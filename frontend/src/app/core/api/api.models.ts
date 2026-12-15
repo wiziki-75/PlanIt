@@ -125,6 +125,16 @@ export interface CrewRequest {
   createdAt: string;
 }
 
+/** Corps d'une nouvelle demande : dates pour une absence, vol pour une demande liée à un vol. */
+export interface CrewRequestInput {
+  pilotId: number;
+  type: CrewRequestType;
+  flightId?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  message?: string | null;
+}
+
 export interface Flight {
   id: number;
   flightNumber: string;

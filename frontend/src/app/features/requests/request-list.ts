@@ -10,7 +10,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
-import { CrewRequest, CrewRequestStatus, ProblemDetail } from '../../core/api/api.models';
+import { RequestFormDialog, RequestFormData } from './request-form-dialog';
+import { CrewRequest, CrewRequestStatus, Flight, ProblemDetail } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeHttpError } from '../../core/error/http-error.interceptor';
@@ -22,7 +23,7 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { CREW_REQUEST_STATUS, CREW_REQUEST_TYPE } from '../../shared/labels';
 import { load } from '../../shared/load';
 
-/** Demandes des pilotes (congés, indisponibilités, vols) : l'administrateur les accepte ou les refuse. */
+/** Demandes des pilotes (congés, indisponibilités, vols) : le pilote les crée, l'administrateur les accepte ou les refuse. */
 @Component({
   selector: 'app-request-list',
   imports: [
@@ -52,7 +53,15 @@ export class RequestList {
   protected readonly loading = this.loaded.loading;
   protected readonly failed = this.loaded.failed;
 
-  protected readonly canDecide = computed(() => this.auth.hasRole('admin') || this.auth.hasRole('planner'));
+  /** Seul un pilote crée une demande, pour lui-même : l'administrateur y répond. */
+  protected readonly isPilot = computed(() => this.auth.hasRole('pilot'));
+  private readonly me = this.isPilot() ? load(this.api.me()) : null;
+  private readonly allFlights = this.isPilot() ? load(this.api.flights()) : null;
+  protected readonly canCreate = computed(() => this.isPilot() && !!this.me?.data()?.pilotId);
+  protected readonly formReady = computed(() => !!this.allFlights?.data());
+
+  /** Seul l'administrateur répond aux demandes. */
+  protected readonly canDecide = computed(() => this.auth.hasRole('admin'));
 
   /** Demandes traitées depuis le chargement : elles remplacent celles de la liste. */
   private readonly changes = signal<CrewRequest[]>([]);
@@ -80,6 +89,23 @@ export class RequestList {
 
   protected badge(request: CrewRequest) {
     return CREW_REQUEST_STATUS[request.status];
+  }
+
+  protected create(): void {
+    const pilotId = this.me?.data()?.pilotId;
+    if (!pilotId) return;
+    const flights: Flight[] = (this.allFlights?.data() ?? []).filter(
+      (f) => f.status !== 'ARRIVED' && f.status !== 'CANCELLED',
+    );
+    this.dialog
+      .open<RequestFormDialog, RequestFormData, CrewRequest>(RequestFormDialog, { data: { pilotId, flights } })
+      .afterClosed()
+      .subscribe((created) => {
+        if (!created) return;
+        this.remember(created);
+        this.status.set('PENDING');
+        this.notifications.success('Demande envoyée.');
+      });
   }
 
   protected approve(request: CrewRequest): void {

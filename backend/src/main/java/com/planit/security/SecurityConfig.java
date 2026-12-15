@@ -60,7 +60,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/me/profile").hasAnyRole(ADMIN, PLANNER, PILOT)
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(ADMIN, PLANNER, PILOT)
                         .requestMatchers(HttpMethod.POST, "/api/crew-requests/*/approve",
-                                "/api/crew-requests/*/reject").hasAnyRole(ADMIN, PLANNER)
+                                "/api/crew-requests/*/reject").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/api/crew-requests/**").hasAnyRole(ADMIN, PLANNER)
                         // Création, modification, annulation : un pilote n'agit que sur ses demandes (contrôlé
                         // dans CrewRequestService).
