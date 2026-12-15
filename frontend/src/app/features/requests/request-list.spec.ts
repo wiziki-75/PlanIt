@@ -56,18 +56,25 @@ describe('RequestList', () => {
     expect(text(fixture)).toContain('Refuser');
   });
 
-  it('offers to create a request and sends it to the API', async () => {
-    const fixture = setup();
+  it('offers a pilot to create a request for themselves', async () => {
+    const fixture = setup(['pilot']);
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
-    http.expectOne('/api/pilots').flush([{ id: 4, firstName: 'Lucas', lastName: 'Petit', active: true }]);
+    http.expectOne('/api/me').flush({ roles: ['pilot'], pilotId: 4 });
     http.expectOne('/api/flights').flush([]);
     await fixture.whenStable();
 
     button(fixture, 'Nouvelle demande').click();
 
     expect(open).toHaveBeenCalledOnce();
-    const data = open.mock.calls[0][1]!.data as { pilots: { id: number }[] };
-    expect(data.pilots.map((p) => p.id)).toEqual([4]);
+    const data = open.mock.calls[0][1]!.data as { pilotId: number };
+    expect(data.pilotId).toBe(4);
+  });
+
+  it('does not offer to create a request to a planner', async () => {
+    const fixture = setup(['planner']);
+    await fixture.whenStable();
+
+    expect(text(fixture)).not.toContain('Nouvelle demande');
   });
 
   it('does not offer to decide to a pilot', async () => {

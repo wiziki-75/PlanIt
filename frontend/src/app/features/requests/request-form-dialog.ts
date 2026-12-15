@@ -7,13 +7,14 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { CrewRequest, CrewRequestInput, CrewRequestType, Flight, Pilot, ProblemDetail } from '../../core/api/api.models';
+import { CrewRequest, CrewRequestInput, CrewRequestType, Flight, ProblemDetail } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
 import { describeHttpError } from '../../core/error/http-error.interceptor';
 import { CREW_REQUEST_TYPE } from '../../shared/labels';
 
 export interface RequestFormData {
-  pilots: Pilot[];
+  /** Le pilote connecté : il ne peut faire une demande que pour lui-même. */
+  pilotId: number;
   /** Vols auxquels une demande peut encore se rapporter (ni arrivés ni annulés). */
   flights: Flight[];
 }
@@ -28,18 +29,6 @@ const FLIGHT_TYPES: CrewRequestType[] = ['FLIGHT_ASSIGNMENT', 'FLIGHT_WITHDRAWAL
     <h2 mat-dialog-title>Nouvelle demande</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content class="fields">
-        <mat-form-field>
-          <mat-label>Pilote</mat-label>
-          <mat-select formControlName="pilotId">
-            @for (pilot of data.pilots; track pilot.id) {
-              <mat-option [value]="pilot.id">{{ pilot.firstName }} {{ pilot.lastName }}</mat-option>
-            }
-          </mat-select>
-          @if (form.controls.pilotId.invalid) {
-            <mat-error>Choisissez un pilote.</mat-error>
-          }
-        </mat-form-field>
-
         <mat-form-field>
           <mat-label>Type de demande</mat-label>
           <mat-select formControlName="type">
@@ -130,7 +119,6 @@ export class RequestFormDialog {
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = new FormGroup({
-    pilotId: new FormControl<number | null>(null, Validators.required),
     type: new FormControl<CrewRequestType>('LEAVE', { nonNullable: true }),
     flightId: new FormControl<number | null>(null),
     startDate: new FormControl('', { nonNullable: true }),
@@ -164,7 +152,7 @@ export class RequestFormDialog {
     const v = this.form.getRawValue();
     const flight = FLIGHT_TYPES.includes(v.type);
     const input: CrewRequestInput = {
-      pilotId: v.pilotId!,
+      pilotId: this.data.pilotId,
       type: v.type,
       flightId: flight ? v.flightId : null,
       startDate: flight ? null : v.startDate,

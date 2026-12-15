@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Flight, Pilot } from '../../core/api/api.models';
+import { Flight } from '../../core/api/api.models';
 import { RequestFormDialog } from './request-form-dialog';
 
 describe('RequestFormDialog', () => {
@@ -17,7 +17,7 @@ describe('RequestFormDialog', () => {
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
-            pilots: [{ id: 4, firstName: 'Lucas', lastName: 'Petit' } as Pilot],
+            pilotId: 4,
             flights: [
               { id: 9, flightNumber: 'PL101', departureAirport: { iataCode: 'CDG' }, arrivalAirport: { iataCode: 'NCE' } } as Flight,
             ],
@@ -29,7 +29,7 @@ describe('RequestFormDialog', () => {
     return { fixture, close, http: TestBed.inject(HttpTestingController), form: (fixture.componentInstance as any).form };
   }
 
-  it('refuses a leave without dates or pilot', () => {
+  it('refuses a leave without dates', () => {
     const { fixture, http, form } = setup();
     (fixture.componentInstance as any).save();
     http.expectNone('/api/crew-requests');
@@ -38,7 +38,7 @@ describe('RequestFormDialog', () => {
 
   it('sends a leave with its dates', () => {
     const { fixture, close, http, form } = setup();
-    form.patchValue({ pilotId: 4, type: 'LEAVE', startDate: '2027-01-10', endDate: '2027-01-17', message: ' Congés ' });
+    form.patchValue({ type: 'LEAVE', startDate: '2027-01-10', endDate: '2027-01-17', message: ' Congés ' });
     (fixture.componentInstance as any).save();
 
     const req = http.expectOne({ method: 'POST', url: '/api/crew-requests' });
@@ -51,7 +51,7 @@ describe('RequestFormDialog', () => {
 
   it('asks for a flight, not dates, for a flight request', () => {
     const { fixture, http, form } = setup();
-    form.patchValue({ pilotId: 4, type: 'FLIGHT_ASSIGNMENT' });
+    form.patchValue({ type: 'FLIGHT_ASSIGNMENT' });
     (fixture.componentInstance as any).save();
     http.expectNone('/api/crew-requests');
 
@@ -63,7 +63,7 @@ describe('RequestFormDialog', () => {
 
   it('shows the API error inside the form', () => {
     const { fixture, http, form } = setup();
-    form.patchValue({ pilotId: 4, type: 'LEAVE', startDate: '2027-01-10', endDate: '2027-01-17' });
+    form.patchValue({ type: 'LEAVE', startDate: '2027-01-10', endDate: '2027-01-17' });
     (fixture.componentInstance as any).save();
     http.expectOne('/api/crew-requests').flush({ detail: 'Dates overlap' }, { status: 422, statusText: 'Unprocessable' });
     fixture.detectChanges();

@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { RequestFormDialog, RequestFormData } from './request-form-dialog';
-import { CrewRequest, CrewRequestStatus, Flight, Pilot, ProblemDetail } from '../../core/api/api.models';
+import { CrewRequest, CrewRequestStatus, Flight, ProblemDetail } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { describeHttpError } from '../../core/error/http-error.interceptor';
@@ -53,10 +53,12 @@ export class RequestList {
   protected readonly loading = this.loaded.loading;
   protected readonly failed = this.loaded.failed;
 
-  private readonly pilots = load(this.api.pilots());
-  private readonly allFlights = load(this.api.flights());
-  protected readonly canCreate = computed(() => this.auth.hasRole('admin') || this.auth.hasRole('planner'));
-  protected readonly formReady = computed(() => !!this.pilots.data() && !!this.allFlights.data());
+  /** Seul un pilote crée une demande, pour lui-même : le planificateur et l'admin y répondent. */
+  protected readonly isPilot = computed(() => this.auth.hasRole('pilot'));
+  private readonly me = this.isPilot() ? load(this.api.me()) : null;
+  private readonly allFlights = this.isPilot() ? load(this.api.flights()) : null;
+  protected readonly canCreate = computed(() => this.isPilot() && !!this.me?.data()?.pilotId);
+  protected readonly formReady = computed(() => !!this.allFlights?.data());
 
   protected readonly canDecide = computed(() => this.auth.hasRole('admin') || this.auth.hasRole('planner'));
 
@@ -89,12 +91,13 @@ export class RequestList {
   }
 
   protected create(): void {
-    const pilots: Pilot[] = (this.pilots.data() ?? []).filter((p) => p.active);
-    const flights: Flight[] = (this.allFlights.data() ?? []).filter(
+    const pilotId = this.me?.data()?.pilotId;
+    if (!pilotId) return;
+    const flights: Flight[] = (this.allFlights?.data() ?? []).filter(
       (f) => f.status !== 'ARRIVED' && f.status !== 'CANCELLED',
     );
     this.dialog
-      .open<RequestFormDialog, RequestFormData, CrewRequest>(RequestFormDialog, { data: { pilots, flights } })
+      .open<RequestFormDialog, RequestFormData, CrewRequest>(RequestFormDialog, { data: { pilotId, flights } })
       .afterClosed()
       .subscribe((created) => {
         if (!created) return;
