@@ -45,6 +45,9 @@ describe('FlightList', () => {
     expect(text).toContain('PL101');
     expect(text).toContain('CDG → NCE');
     expect(text).toContain('Claire Martin');
+    // 06:00 UTC le 12/12 = 07:00 à Paris (UTC+1).
+    expect(text).toContain('sam. 12 déc., 07:00');
+    expect(text).toContain('Heure locale CDG · UTC+1');
     expect(text).toContain('Programmé');
   });
 

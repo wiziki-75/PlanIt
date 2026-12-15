@@ -4,7 +4,6 @@ import {
   ConflictCode,
   flightConflicts,
   FlightDraft,
-  localDate,
   overlaps,
   pilotConflicts,
   PlanningContext,
@@ -227,7 +226,7 @@ describe('flight rules', () => {
         expect(codes(result)).toEqual(['AIRCRAFT_IN_MAINTENANCE']);
       }
       const [conflict] = aircraftConflicts(aircraft(), draft(), context({ maintenances: [maintenance()] }));
-      expect(conflict.message).toBe('F-PLA1 est en maintenance sur ce créneau (20/12/2026 06:00 UTC → 20/12/2026 12:00 UTC).');
+      expect(conflict.message).toBe('F-PLA1 est en maintenance sur ce créneau (20/12/2026 07:00 → 20/12/2026 13:00 (UTC+1)).');
     });
 
     it('ignores completed or cancelled maintenances, other aircraft and other slots', () => {
@@ -374,13 +373,6 @@ describe('flight rules', () => {
     it('treats intervals as [start, end[', () => {
       expect(overlaps('2026-12-20T07:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T07:59:00Z', '2026-12-20T09:00:00Z')).toBe(true);
       expect(overlaps('2026-12-20T07:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T09:00:00Z')).toBe(false);
-    });
-
-    it('gives the local date of an instant in a timezone', () => {
-      expect(localDate('2026-12-31T23:30:00Z', 'Europe/Paris')).toBe('2027-01-01');
-      expect(localDate('2026-12-31T23:30:00Z', 'America/New_York')).toBe('2026-12-31');
-      expect(localDate('2026-12-31T23:30:00Z')).toBe('2026-12-31');
-      expect(localDate('pas une date')).toBeNull();
     });
   });
 });

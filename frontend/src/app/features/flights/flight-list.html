@@ -24,12 +24,18 @@
 
       <ng-container matColumnDef="departure">
         <th mat-header-cell *matHeaderCellDef>Départ</th>
-        <td mat-cell *matCellDef="let flight">{{ flight.scheduledDeparture | date: 'EEE d MMM, HH:mm' }}</td>
+        <td mat-cell *matCellDef="let flight">
+          {{ flight.scheduledDeparture | airportTime: flight.departureAirport.timezone }}
+          <div class="muted">Heure locale {{ flight.departureAirport.iataCode }} · {{ flight.scheduledDeparture | airportTime: flight.departureAirport.timezone : 'offset' }}</div>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="arrival">
         <th mat-header-cell *matHeaderCellDef>Arrivée</th>
-        <td mat-cell *matCellDef="let flight">{{ flight.scheduledArrival | date: 'EEE d MMM, HH:mm' }}</td>
+        <td mat-cell *matCellDef="let flight">
+          {{ flight.scheduledArrival | airportTime: flight.arrivalAirport.timezone }}
+          <div class="muted">Heure locale {{ flight.arrivalAirport.iataCode }} · {{ flight.scheduledArrival | airportTime: flight.arrivalAirport.timezone : 'offset' }}</div>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="aircraft">

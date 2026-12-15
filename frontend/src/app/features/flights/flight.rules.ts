@@ -1,5 +1,6 @@
 import { Aircraft, CrewRequest, CrewRequestType, Flight, FlightStatus, Maintenance, MaintenanceStatus, Pilot } from '../../core/api/api.models';
 import { CREW_REQUEST_TYPE } from '../../shared/labels';
+import { formatInZone, localDate } from '../../shared/zoned-time';
 
 /**
  * Règles d'affectation d'un vol (PLANIT-6), réutilisées par le planning (PLANIT-7).
@@ -168,7 +169,7 @@ export function aircraftConflicts(
     conflicts.push({
       code: 'AIRCRAFT_IN_MAINTENANCE',
       target: 'aircraft',
-      message: `${name} est en maintenance sur ce créneau (${formatInstant(maintenance.startAt)} → ${formatInstant(maintenance.endAt)}).`,
+      message: `${name} est en maintenance sur ce créneau (${maintenancePeriod(maintenance, slot.departureAirport?.timezone)}).`,
     });
   }
   const busy = activeFlights(context.flights, excludedFlightId).find(
@@ -271,15 +272,6 @@ export function overlaps(startA: string, endA: string, startB: string, endB: str
   return Date.parse(startA) < Date.parse(endB) && Date.parse(endA) > Date.parse(startB);
 }
 
-/** Date locale AAAA-MM-JJ d'un instant dans un fuseau IANA (UTC par défaut). Null si l'instant est invalide. */
-export function localDate(instant: string, timeZone = 'UTC'): string | null {
-  const date = new Date(instant);
-  if (Number.isNaN(date.getTime())) return null;
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
-  const part = (type: string) => parts.find((p) => p.type === type)!.value;
-  return `${part('year')}-${part('month')}-${part('day')}`;
-}
-
 /** Vols qui occupent encore leurs ressources : les vols annulés libèrent avion et équipage. */
 function activeFlights(flights: Flight[], excludedFlightId?: number | null): Flight[] {
   return flights.filter((f) => f.status !== 'CANCELLED' && f.id !== excludedFlightId);
@@ -314,8 +306,7 @@ function formatDate(isoDate: string): string {
   return `${d}/${m}/${y}`;
 }
 
-/** Instant ISO → « JJ/MM/AAAA HH:mm UTC » (les fuseaux d'affichage viennent avec le pipe de l'étape suivante). */
-function formatInstant(instant: string): string {
-  const iso = new Date(instant).toISOString();
-  return `${formatDate(iso.slice(0, 10))} ${iso.slice(11, 16)} UTC`;
+/** Période d'une maintenance à l'heure locale de l'aéroport de départ, ex. « 20/12/2026 07:00 → 20/12/2026 13:00 (UTC+1) ». */
+function maintenancePeriod(maintenance: Maintenance, timeZone = 'UTC'): string {
+  return `${formatInZone(maintenance.startAt, timeZone, 'datetime')} → ${formatInZone(maintenance.endAt, timeZone, 'datetime', true)}`;
 }
