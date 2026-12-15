@@ -23,7 +23,7 @@ import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { CREW_REQUEST_STATUS, CREW_REQUEST_TYPE } from '../../shared/labels';
 import { load } from '../../shared/load';
 
-/** Demandes des pilotes (congés, indisponibilités, vols) : l'administrateur les accepte ou les refuse. */
+/** Demandes des pilotes (congés, indisponibilités, vols) : le pilote les crée, l'administrateur les accepte ou les refuse. */
 @Component({
   selector: 'app-request-list',
   imports: [
@@ -53,14 +53,15 @@ export class RequestList {
   protected readonly loading = this.loaded.loading;
   protected readonly failed = this.loaded.failed;
 
-  /** Seul un pilote crée une demande, pour lui-même : le planificateur et l'admin y répondent. */
+  /** Seul un pilote crée une demande, pour lui-même : l'administrateur y répond. */
   protected readonly isPilot = computed(() => this.auth.hasRole('pilot'));
   private readonly me = this.isPilot() ? load(this.api.me()) : null;
   private readonly allFlights = this.isPilot() ? load(this.api.flights()) : null;
   protected readonly canCreate = computed(() => this.isPilot() && !!this.me?.data()?.pilotId);
   protected readonly formReady = computed(() => !!this.allFlights?.data());
 
-  protected readonly canDecide = computed(() => this.auth.hasRole('admin') || this.auth.hasRole('planner'));
+  /** Seul l'administrateur répond aux demandes. */
+  protected readonly canDecide = computed(() => this.auth.hasRole('admin'));
 
   /** Demandes traitées depuis le chargement : elles remplacent celles de la liste. */
   private readonly changes = signal<CrewRequest[]>([]);

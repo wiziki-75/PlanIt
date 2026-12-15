@@ -23,7 +23,7 @@ const LEAVE: CrewRequest = {
 describe('RequestList', () => {
   let http: HttpTestingController;
 
-  function setup(roles: ('admin' | 'planner' | 'pilot')[] = ['planner']) {
+  function setup(roles: ('admin' | 'planner' | 'pilot')[] = ['admin']) {
     TestBed.configureTestingModule({
       imports: [RequestList],
       providers: [
@@ -75,6 +75,13 @@ describe('RequestList', () => {
     await fixture.whenStable();
 
     expect(text(fixture)).not.toContain('Nouvelle demande');
+  });
+
+  it('does not offer to decide to a planner', async () => {
+    const fixture = setup(['planner']);
+    await fixture.whenStable();
+
+    expect(text(fixture)).not.toContain('Accepter');
   });
 
   it('does not offer to decide to a pilot', async () => {

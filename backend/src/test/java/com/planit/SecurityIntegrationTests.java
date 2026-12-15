@@ -145,7 +145,10 @@ class SecurityIntegrationTests {
         // Il ne décide pas lui-même de ses demandes.
         mockMvc.perform(post("/api/crew-requests/" + requestId + "/approve").with(TestJwt.pilot()))
                 .andExpect(status().isForbidden());
+        // Le planificateur non plus : seul l'administrateur répond.
         mockMvc.perform(post("/api/crew-requests/" + requestId + "/approve").with(TestJwt.planner()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/crew-requests/" + requestId + "/approve").with(TestJwt.admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("APPROVED")));
     }
