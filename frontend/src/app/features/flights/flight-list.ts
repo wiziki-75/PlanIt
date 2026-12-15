@@ -104,6 +104,15 @@ export class FlightList {
     this.actions.cancel(flight).subscribe(() => this.flights.reload());
   }
 
+  protected fares(flight: Flight): void {
+    const aircraft = this.aircraft.data()?.find((a) => a.id === flight.aircraft?.id);
+    this.actions.fares({
+      flight,
+      capacity: aircraft?.seatCapacity ?? null,
+      editable: this.canWrite() && flight.status !== 'CANCELLED',
+    });
+  }
+
   protected cancellable(flight: Flight): boolean {
     return isCancellable(flight);
   }

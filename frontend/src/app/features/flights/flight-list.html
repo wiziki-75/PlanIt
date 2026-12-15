@@ -148,6 +148,10 @@
               <mat-icon>edit</mat-icon>
               <span>Modifier / affecter</span>
             </button>
+            <button mat-menu-item (click)="fares(flight)" [disabled]="!aircraft.data()">
+              <mat-icon>sell</mat-icon>
+              <span>Tarifs et places</span>
+            </button>
             @if (cancellable(flight)) {
               <button mat-menu-item (click)="cancel(flight)">
                 <mat-icon>cancel</mat-icon>

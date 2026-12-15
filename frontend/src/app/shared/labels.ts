@@ -1,5 +1,6 @@
 import {
   AircraftStatus,
+  CabinClass,
   CrewRequestStatus,
   CrewRequestType,
   FlightStatus,
@@ -74,4 +75,12 @@ export const MEDICAL_STATUS: Record<MedicalStatus, { label: string; tone: BadgeT
   VALID: { label: 'Valide', tone: 'success' },
   EXPIRING_SOON: { label: 'Expire bientôt', tone: 'warning' },
   EXPIRED: { label: 'Expirée', tone: 'danger' },
+};
+
+/** Classes dans l'ordre de la cabine, de l'avant vers l'arrière. */
+export const CABIN_CLASS: Record<CabinClass, string> = {
+  FIRST: 'Première',
+  BUSINESS: 'Affaires',
+  PREMIUM_ECONOMY: 'Premium économique',
+  ECONOMY: 'Économique',
 };

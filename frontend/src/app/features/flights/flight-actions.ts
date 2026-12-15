@@ -6,6 +6,7 @@ import { PlanitApi } from '../../core/api/planit-api';
 import { NotificationService } from '../../core/notification/notification.service';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { formatInZone } from '../../shared/zoned-time';
+import { FlightFaresData, FlightFaresDialog } from './flight-fares-dialog';
 import { FlightFormData, FlightFormDialog } from './flight-form-dialog';
 import { releasedResources } from './flight.rules';
 
@@ -61,5 +62,10 @@ export class FlightActions {
           return saved;
         }),
       );
+  }
+
+  /** Ouvre les tarifs du vol (consultation seule pour un vol annulé). */
+  fares(data: FlightFaresData): void {
+    this.dialog.open<FlightFaresDialog, FlightFaresData>(FlightFaresDialog, { data, maxWidth: '95vw' });
   }
 }
