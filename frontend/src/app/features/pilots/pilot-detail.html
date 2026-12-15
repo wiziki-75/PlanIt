@@ -1,0 +1,135 @@
+<a mat-button routerLink="/pilots" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  Retour aux pilotes
+</a>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed() || !pilot()) {
+  <app-empty-state icon="cloud_off" message="La fiche de ce pilote n'a pas pu être chargée.">
+    <button mat-button (click)="reload()">Réessayer</button>
+  </app-empty-state>
+} @else {
+  @let p = pilot()!;
+  <app-page-header [title]="p.firstName + ' ' + p.lastName" [subtitle]="rank[p.rank]">
+    @if (canWrite()) {
+      <button mat-stroked-button (click)="edit(p)">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+      @if (p.active) {
+        <button mat-stroked-button (click)="deactivate(p)">
+          <mat-icon>block</mat-icon>
+          Désactiver
+        </button>
+      } @else {
+        <button mat-flat-button (click)="reactivate(p)">
+          <mat-icon>replay</mat-icon>
+          Réactiver
+        </button>
+      }
+    }
+  </app-page-header>
+
+  @if (!p.active) {
+    <p class="banner">
+      <mat-icon>info</mat-icon>
+      Ce pilote est désactivé : il ne peut plus être affecté à un vol, mais son historique reste consultable.
+    </p>
+  }
+  @if (medical()?.days !== null && medical()!.days! < 0) {
+    <p class="banner">
+      <mat-icon>warning</mat-icon>
+      La visite médicale de ce pilote a expiré : il ne peut pas être affecté à un vol.
+    </p>
+  }
+
+  <section class="card">
+    <h2>Informations</h2>
+    <dl class="facts">
+      <div>
+        <dt>Statut</dt>
+        <dd>
+          <app-status-badge [label]="p.active ? 'Actif' : 'Désactivé'" [tone]="p.active ? 'success' : 'neutral'" />
+        </dd>
+      </div>
+      <div>
+        <dt>Licence</dt>
+        <dd>{{ p.licenseNumber }}</dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd>{{ p.email }}</dd>
+      </div>
+      <div>
+        <dt>Âge</dt>
+        <dd>{{ age() !== null ? age() + ' ans' : '—' }}</dd>
+      </div>
+      <div>
+        <dt>Heures de vol</dt>
+        <dd>{{ p.flightHours | number: '1.0-1' }} h</dd>
+      </div>
+      <div>
+        <dt>Visite médicale</dt>
+        <dd>
+          <app-status-badge [label]="medical()!.label" [tone]="medical()!.tone" />
+          <div class="muted">
+            {{ p.medicalExpiryDate ? 'jusqu’au ' + (p.medicalExpiryDate | date: 'longDate') : 'Non renseignée' }}
+          </div>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Qualifications</h2>
+    @if (p.qualifications.length === 0) {
+      <p class="muted">Aucune qualification : ce pilote ne peut être affecté à aucun type d'avion.</p>
+    } @else {
+      <ul class="rows">
+        @for (q of p.qualifications; track q.id) {
+          <li>
+            <strong>{{ q.manufacturer }} {{ q.name }}</strong>
+            <span class="muted">{{ q.seatCount }} places</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Prochains vols</h2>
+    @if (upcoming().length === 0) {
+      <p class="muted">Aucun vol à venir pour ce pilote.</p>
+    } @else {
+      <ul class="rows">
+        @for (f of upcoming(); track f.id) {
+          <li>
+            <strong>{{ f.flightNumber }}</strong>
+            <span>{{ f.departureAirport.iataCode }} → {{ f.arrivalAirport.iataCode }}</span>
+            <span class="muted">{{ f.scheduledDeparture | date: 'EEE d MMM, HH:mm' }}</span>
+            <app-status-badge [label]="flightStatus[f.status].label" [tone]="flightStatus[f.status].tone" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Derniers vols effectués</h2>
+    @if (past().length === 0) {
+      <p class="muted">Aucun vol passé.</p>
+    } @else {
+      <ul class="rows">
+        @for (f of past(); track f.id) {
+          <li>
+            <strong>{{ f.flightNumber }}</strong>
+            <span>{{ f.departureAirport.iataCode }} → {{ f.arrivalAirport.iataCode }}</span>
+            <span class="muted">{{ f.scheduledDeparture | date: 'EEE d MMM y, HH:mm' }}</span>
+            <app-status-badge [label]="flightStatus[f.status].label" [tone]="flightStatus[f.status].tone" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

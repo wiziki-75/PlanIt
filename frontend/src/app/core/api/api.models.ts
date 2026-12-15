@@ -76,11 +76,53 @@ export interface MaintenanceRequest {
 
 export interface Pilot {
   id: number;
+  userId: number;
   licenseNumber: string;
   firstName: string;
   lastName: string;
   rank: PilotRank;
   email: string;
+  /** Date ISO AAAA-MM-JJ. */
+  birthDate: string | null;
+  medicalExpiryDate: string | null;
+  /** Calculé par l'API : visite médicale valide aujourd'hui. */
+  medicalValid: boolean;
+  flightHours: number;
+  /** Faux pour un pilote désactivé : il garde ses vols passés mais ne peut plus être affecté. */
+  active: boolean;
+  qualifications: { id: number; name: string; manufacturer: string; seatCount: number }[];
+}
+
+/**
+ * Données envoyées pour créer (POST) ou modifier (PUT /api/pilots/{id}) un pilote.
+ * À la création, firstName, lastName et email créent aussi l'utilisateur ; ils sont ignorés à la modification.
+ */
+export interface PilotRequest {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  licenseNumber: string;
+  birthDate: string;
+  rank: PilotRank;
+  medicalExpiryDate: string;
+  flightHours: number;
+  qualificationIds: number[];
+}
+
+export type CrewRequestType = 'LEAVE' | 'SICK_LEAVE' | 'UNAVAILABILITY' | 'FLIGHT_ASSIGNMENT' | 'FLIGHT_WITHDRAWAL';
+export type CrewRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+/** Demande envoyée par un pilote (congé, indisponibilité, affectation ou retrait d'un vol). */
+export interface CrewRequest {
+  id: number;
+  pilot: { id: number; fullName: string };
+  flight: { id: number; flightNumber: string; scheduledDeparture: string } | null;
+  type: CrewRequestType;
+  startDate: string | null;
+  endDate: string | null;
+  message: string | null;
+  status: CrewRequestStatus;
+  createdAt: string;
 }
 
 export interface Flight {

@@ -15,6 +15,12 @@ public interface PilotRepository extends JpaRepository<Pilot, Long> {
     List<Pilot> findByRank(PilotRank rank);
 
     @EntityGraph(attributePaths = {"user", "qualifications"})
+    List<Pilot> findByActive(boolean active);
+
+    @EntityGraph(attributePaths = {"user", "qualifications"})
+    List<Pilot> findByRankAndActive(PilotRank rank, boolean active);
+
+    @EntityGraph(attributePaths = {"user", "qualifications"})
     Optional<Pilot> findWithDetailsById(Long id);
 
     Optional<Pilot> findByUserId(Long userId);

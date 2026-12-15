@@ -21,6 +21,7 @@ public record PilotDto(
         LocalDate medicalExpiryDate,
         @Schema(description = "True if the medical certificate is valid today") boolean medicalValid,
         BigDecimal flightHours,
+        @Schema(description = "False when the pilot is deactivated (kept for the flight history)") boolean active,
         @Schema(description = "Aircraft types the pilot is qualified on") List<AircraftTypeDto.Summary> qualifications) {
 
     public static PilotDto from(Pilot pilot) {
@@ -32,6 +33,6 @@ public record PilotDto(
         return new PilotDto(pilot.getId(), user.getId(), pilot.getLicenseNumber(), user.getFirstName(),
                 user.getLastName(), user.getEmail(), pilot.getBirthDate(), pilot.getRank(),
                 pilot.getMedicalExpiryDate(), pilot.isMedicallyFitOn(LocalDate.now()), pilot.getFlightHours(),
-                qualifications);
+                pilot.isActive(), qualifications);
     }
 }

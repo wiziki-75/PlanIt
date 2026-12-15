@@ -1,0 +1,142 @@
+<app-page-header title="Pilotes" subtitle="Personnel navigant technique">
+  @if (canWrite()) {
+    <button mat-flat-button (click)="add()" [disabled]="!types.data()">
+      <mat-icon>add</mat-icon>
+      Ajouter un pilote
+    </button>
+  }
+</app-page-header>
+
+<div class="filters">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Rechercher</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      placeholder="Nom, licence ou e-mail"
+      [ngModel]="filters().search"
+      (ngModelChange)="setFilter('search', $event)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Fonction</mat-label>
+    <mat-select [ngModel]="filters().rank" (ngModelChange)="setFilter('rank', $event)">
+      <mat-option [value]="null">Toutes</mat-option>
+      @for (rank of ranks; track rank[0]) {
+        <mat-option [value]="rank[0]">{{ rank[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Qualification</mat-label>
+    <mat-select [ngModel]="filters().qualificationId" (ngModelChange)="setFilter('qualificationId', $event)">
+      <mat-option [value]="null">Toutes</mat-option>
+      @for (type of types.data() ?? []; track type.id) {
+        <mat-option [value]="type.id">{{ type.manufacturer }} {{ type.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Statut</mat-label>
+    <mat-select [ngModel]="filters().status" (ngModelChange)="setFilter('status', $event)">
+      <mat-option value="active">Pilotes actifs</mat-option>
+      <mat-option value="inactive">Pilotes désactivés</mat-option>
+      <mat-option value="all">Tous</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed()) {
+  <app-empty-state icon="cloud_off" message="Les pilotes n'ont pas pu être chargés." />
+} @else if (pilots().length === 0) {
+  <app-empty-state icon="badge" message="Aucun pilote pour l'instant." />
+} @else if (visible().length === 0) {
+  <app-empty-state icon="search_off" message="Aucun pilote ne correspond à ces critères.">
+    <button mat-button (click)="resetFilters()">Réinitialiser les filtres</button>
+  </app-empty-state>
+} @else {
+  <div class="table-container">
+    <table mat-table [dataSource]="visible()">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nom</th>
+        <td mat-cell *matCellDef="let p">
+          <a [routerLink]="['/pilots', p.id]"><strong>{{ p.lastName }}</strong> {{ p.firstName }}</a>
+          <div class="muted">{{ p.email }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="rank">
+        <th mat-header-cell *matHeaderCellDef>Fonction</th>
+        <td mat-cell *matCellDef="let p">{{ rank(p) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="licenseNumber">
+        <th mat-header-cell *matHeaderCellDef>Licence</th>
+        <td mat-cell *matCellDef="let p">{{ p.licenseNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="qualifications">
+        <th mat-header-cell *matHeaderCellDef>Qualifications</th>
+        <td mat-cell *matCellDef="let p">
+          @for (q of p.qualifications; track q.id; let last = $last) {
+            {{ q.name }}{{ last ? '' : ', ' }}
+          } @empty {
+            <span class="muted">Aucune</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="medical">
+        <th mat-header-cell *matHeaderCellDef>Visite médicale</th>
+        <td mat-cell *matCellDef="let p">
+          <app-status-badge [label]="medical(p).label" [tone]="medical(p).tone" />
+          <div class="muted">{{ p.medicalExpiryDate ? (p.medicalExpiryDate | date: 'dd/MM/yyyy') : 'Non renseignée' }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Statut</th>
+        <td mat-cell *matCellDef="let p">
+          <app-status-badge
+            [label]="p.active ? 'Actif' : 'Désactivé'"
+            [tone]="p.active ? 'success' : 'neutral'"
+          />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let p" class="actions-cell">
+          <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'Actions pour ' + p.lastName">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            <a mat-menu-item [routerLink]="['/pilots', p.id]">
+              <mat-icon>visibility</mat-icon>
+              <span>Voir la fiche</span>
+            </a>
+            @if (canWrite()) {
+              <button mat-menu-item (click)="edit(p)" [disabled]="!types.data()">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              @if (p.active) {
+                <button mat-menu-item (click)="deactivate(p)">
+                  <mat-icon>block</mat-icon>
+                  <span>Désactiver</span>
+                </button>
+              } @else {
+                <button mat-menu-item (click)="reactivate(p)">
+                  <mat-icon>replay</mat-icon>
+                  <span>Réactiver</span>
+                </button>
+              }
+            }
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.inactive]="!row.active"></tr>
+    </table>
+  </div>
+  <p class="muted count">{{ visible().length }} pilote(s) affiché(s) sur {{ pilots().length }}</p>
+}

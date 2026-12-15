@@ -1,6 +1,8 @@
 package com.planit;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -99,6 +101,58 @@ class BusinessRulesIntegrationTests {
                  "rank": "FIRST_OFFICER", "medicalExpiryDate": "2031-01-01", "flightHours": 0}"""
                 .formatted(userId))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void createsThePilotAndItsUserInOneStepAndRefusesADuplicateEmail() throws Exception {
+        String body = """
+                {"firstName": "Julie", "lastName": "Garnier", "email": "%s", "licenseNumber": "%s",
+                 "birthDate": "1995-02-01", "rank": "FIRST_OFFICER", "medicalExpiryDate": "2031-01-01",
+                 "flightHours": 1200}""";
+
+        send(post("/api/pilots"), body.formatted("julie.garnier@planit.demo", "FR-CPL-0110"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email", is("julie.garnier@planit.demo")))
+                .andExpect(jsonPath("$.active", is(true)));
+
+        // Même adresse (casse différente) : refusé avec un message clair, aucun pilote créé.
+        send(post("/api/pilots"), body.formatted("JULIE.GARNIER@planit.demo", "FR-CPL-0111"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail", containsString("already exists")));
+
+        // Ni userId ni identité : règle métier.
+        send(post("/api/pilots"), """
+                {"licenseNumber": "FR-CPL-0112", "birthDate": "1995-02-01", "rank": "FIRST_OFFICER",
+                 "medicalExpiryDate": "2031-01-01", "flightHours": 0}""")
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void deactivatedPilotsAreKeptButCannotBeAssignedToFlights() throws Exception {
+        long pilotId = pilotId("FR-CPL-0004");
+        long flightId = id(createFlight("PL703", "F-PLA1", "FR-ATPL-0001", "FR-CPL-0004")
+                .andExpect(status().isCreated()));
+
+        mockMvc.perform(post("/api/pilots/" + pilotId + "/deactivate"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active", is(false)));
+
+        mockMvc.perform(get("/api/pilots").param("active", "false"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].licenseNumber", is("FR-CPL-0004")));
+        mockMvc.perform(get("/api/pilots").param("active", "true")).andExpect(jsonPath("$", hasSize(6)));
+
+        // L'historique reste lisible, mais le pilote ne peut plus être affecté.
+        mockMvc.perform(get("/api/flights").param("pilotId", String.valueOf(pilotId)))
+                .andExpect(jsonPath("$[?(@.id == %d)]".formatted(flightId), hasSize(1)));
+        createFlight("PL704", "F-PLA2", "FR-ATPL-0002", "FR-CPL-0004")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail", containsString("deactivated")));
+
+        mockMvc.perform(post("/api/pilots/" + pilotId + "/reactivate"))
+                .andExpect(jsonPath("$.active", is(true)));
+        mockMvc.perform(delete("/api/flights/" + flightId)).andExpect(status().isNoContent());
+        createFlight("PL704", "F-PLA2", "FR-ATPL-0002", "FR-CPL-0004").andExpect(status().isCreated());
     }
 
     @Test

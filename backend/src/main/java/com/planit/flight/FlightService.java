@@ -196,6 +196,9 @@ public class FlightService {
     private void checkPilot(Pilot pilot, Aircraft aircraft, Instant start, Instant end, LocalDate departureDate,
                             LocalDate arrivalDate, long flightId) {
         String name = pilot.getFullName();
+        if (!pilot.isActive()) {
+            throw new BusinessRuleException("Pilot %s is deactivated".formatted(name));
+        }
         if (aircraft != null && !pilot.isQualifiedOn(aircraft.getAircraftType())) {
             throw new BusinessRuleException("Pilot %s is not qualified on %s"
                     .formatted(name, aircraft.getAircraftType().getName()));

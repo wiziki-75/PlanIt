@@ -7,11 +7,14 @@ import {
   AircraftRequest,
   AircraftType,
   Airport,
+  CrewRequest,
+  CrewRequestStatus,
   Flight,
   Maintenance,
   MaintenanceRequest,
   Me,
   Pilot,
+  PilotRequest,
   UpdateProfileRequest,
   UserProfile,
 } from './api.models';
@@ -23,7 +26,7 @@ export class PlanitApi {
   private readonly baseUrl = '/api';
 
   /** Vols, éventuellement filtrés (ex. ceux d'un avion à partir d'une date). */
-  flights(filters: { aircraftId?: number; from?: string; to?: string } = {}): Observable<Flight[]> {
+  flights(filters: { aircraftId?: number; pilotId?: number; from?: string; to?: string } = {}): Observable<Flight[]> {
     return this.http.get<Flight[]>(`${this.baseUrl}/flights`, { params: toParams(filters) });
   }
 
@@ -60,6 +63,40 @@ export class PlanitApi {
 
   pilots(): Observable<Pilot[]> {
     return this.http.get<Pilot[]>(`${this.baseUrl}/pilots`);
+  }
+
+  pilotById(id: number): Observable<Pilot> {
+    return this.http.get<Pilot>(`${this.baseUrl}/pilots/${id}`);
+  }
+
+  /** Le formulaire affiche lui-même l'erreur (ex. e-mail ou licence déjà utilisés). */
+  createPilot(request: PilotRequest): Observable<Pilot> {
+    return this.http.post<Pilot>(`${this.baseUrl}/pilots`, request, { context: formContext() });
+  }
+
+  updatePilot(id: number, request: PilotRequest): Observable<Pilot> {
+    return this.http.put<Pilot>(`${this.baseUrl}/pilots/${id}`, request, { context: formContext() });
+  }
+
+  deactivatePilot(id: number): Observable<Pilot> {
+    return this.http.post<Pilot>(`${this.baseUrl}/pilots/${id}/deactivate`, {});
+  }
+
+  reactivatePilot(id: number): Observable<Pilot> {
+    return this.http.post<Pilot>(`${this.baseUrl}/pilots/${id}/reactivate`, {});
+  }
+
+  crewRequests(filters: { pilotId?: number; status?: CrewRequestStatus } = {}): Observable<CrewRequest[]> {
+    return this.http.get<CrewRequest[]>(`${this.baseUrl}/crew-requests`, { params: toParams(filters) });
+  }
+
+  /** Une absence est refusée (409) tant que le pilote est affecté à un vol : la page affiche l'avertissement. */
+  approveCrewRequest(id: number): Observable<CrewRequest> {
+    return this.http.post<CrewRequest>(`${this.baseUrl}/crew-requests/${id}/approve`, {}, { context: formContext() });
+  }
+
+  rejectCrewRequest(id: number): Observable<CrewRequest> {
+    return this.http.post<CrewRequest>(`${this.baseUrl}/crew-requests/${id}/reject`, {});
   }
 
   airports(): Observable<Airport[]> {

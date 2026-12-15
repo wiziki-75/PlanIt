@@ -11,6 +11,8 @@ export interface ConfirmDialogData {
   /** Affiche le message comme un avertissement. */
   warning?: boolean;
   confirmLabel: string;
+  /** Pour un simple avertissement à acquitter : seul le bouton de confirmation est affiché. */
+  hideCancel?: boolean;
 }
 
 /** Fenêtre de confirmation. Se ferme avec `true` si l'utilisateur confirme. */
@@ -35,7 +37,9 @@ export interface ConfirmDialogData {
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button [mat-dialog-close]="false">Annuler</button>
+      @if (!data.hideCancel) {
+        <button mat-button [mat-dialog-close]="false">Annuler</button>
+      }
       <button mat-flat-button [mat-dialog-close]="true">{{ data.confirmLabel }}</button>
     </mat-dialog-actions>
   `,

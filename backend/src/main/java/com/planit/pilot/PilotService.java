@@ -34,8 +34,13 @@ public class PilotService {
         this.aircraftTypeRepository = aircraftTypeRepository;
     }
 
-    public List<PilotDto> findAll(PilotRank rank, Long aircraftTypeId) {
-        List<Pilot> pilots = rank == null ? repository.findAllBy() : repository.findByRank(rank);
+    public List<PilotDto> findAll(PilotRank rank, Long aircraftTypeId, Boolean active) {
+        List<Pilot> pilots;
+        if (active == null) {
+            pilots = rank == null ? repository.findAllBy() : repository.findByRank(rank);
+        } else {
+            pilots = rank == null ? repository.findByActive(active) : repository.findByRankAndActive(rank, active);
+        }
         return pilots.stream()
                 .filter(pilot -> aircraftTypeId == null || pilot.getQualifications().stream()
                         .anyMatch(type -> type.getId().equals(aircraftTypeId)))
@@ -54,17 +59,10 @@ public class PilotService {
 
     @Transactional
     public PilotDto create(PilotRequest request) {
-        User user = userService.getEntity(request.userId());
-        if (user.getRole() != UserRole.PILOT) {
-            throw new BusinessRuleException("User %d must have the PILOT role to get a pilot profile"
-                    .formatted(user.getId()));
-        }
-        if (repository.existsByUserId(user.getId())) {
-            throw new ConflictException("User %d already has a pilot profile".formatted(user.getId()));
-        }
         if (repository.existsByLicenseNumberIgnoreCase(request.licenseNumber())) {
             throw duplicateLicense(request);
         }
+        User user = resolveUser(request);
         Pilot pilot = new Pilot(user, request.licenseNumber(), request.birthDate(), request.rank(),
                 request.medicalExpiryDate(), request.flightHours(), resolveQualifications(request.qualificationIds()));
         return PilotDto.from(repository.save(pilot));
@@ -79,6 +77,46 @@ public class PilotService {
         pilot.update(request.licenseNumber(), request.birthDate(), request.rank(), request.medicalExpiryDate(),
                 request.flightHours(), resolveQualifications(request.qualificationIds()));
         return PilotDto.from(pilot);
+    }
+
+    /** Désactive le pilote : il reste en base avec ses vols passés, mais ne peut plus être affecté. */
+    @Transactional
+    public PilotDto deactivate(Long id) {
+        return changeActive(id, false);
+    }
+
+    @Transactional
+    public PilotDto reactivate(Long id) {
+        return changeActive(id, true);
+    }
+
+    private PilotDto changeActive(Long id, boolean active) {
+        Pilot pilot = repository.findWithDetailsById(id).orElseThrow(() -> notFound(id));
+        pilot.changeActive(active);
+        return PilotDto.from(pilot);
+    }
+
+    /** L'utilisateur du nouveau pilote : celui désigné par userId, sinon un utilisateur créé avec le profil. */
+    private User resolveUser(PilotRequest request) {
+        if (request.userId() != null) {
+            User user = userService.getEntity(request.userId());
+            if (user.getRole() != UserRole.PILOT) {
+                throw new BusinessRuleException("User %d must have the PILOT role to get a pilot profile"
+                        .formatted(user.getId()));
+            }
+            if (repository.existsByUserId(user.getId())) {
+                throw new ConflictException("User %d already has a pilot profile".formatted(user.getId()));
+            }
+            return user;
+        }
+        if (isBlank(request.firstName()) || isBlank(request.lastName()) || isBlank(request.email())) {
+            throw new BusinessRuleException("Either userId or firstName, lastName and email is required");
+        }
+        return userService.createPilotUser(request.firstName(), request.lastName(), request.email());
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     /** Refusé par la base (409) si le pilote est encore affecté à des vols. Ses demandes sont supprimées. */
