@@ -10,7 +10,12 @@ import {
   CrewRequest,
   CrewRequestInput,
   CrewRequestStatus,
+  Fare,
+  FareRequest,
   Flight,
+  FlightFilters,
+  FlightRequest,
+  FlightStatusUpdate,
   Maintenance,
   MaintenanceRequest,
   Me,
@@ -26,9 +31,45 @@ export class PlanitApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api';
 
-  /** Vols, éventuellement filtrés (ex. ceux d'un avion à partir d'une date). */
-  flights(filters: { aircraftId?: number; pilotId?: number; from?: string; to?: string } = {}): Observable<Flight[]> {
-    return this.http.get<Flight[]>(`${this.baseUrl}/flights`, { params: toParams(filters) });
+  /** Vols triés par départ prévu, éventuellement filtrés (ex. ceux d'un avion à partir d'une date). */
+  flights(filters: FlightFilters = {}): Observable<Flight[]> {
+    return this.http.get<Flight[]>(`${this.baseUrl}/flights`, { params: toParams({ ...filters }) });
+  }
+
+  flightById(id: number): Observable<Flight> {
+    return this.http.get<Flight>(`${this.baseUrl}/flights/${id}`);
+  }
+
+  /** Le formulaire affiche lui-même l'erreur (ex. avion ou pilote déjà pris). */
+  createFlight(request: FlightRequest): Observable<Flight> {
+    return this.http.post<Flight>(`${this.baseUrl}/flights`, request, { context: formContext() });
+  }
+
+  /** Le formulaire affiche lui-même l'erreur (ex. avion ou pilote déjà pris). */
+  updateFlight(id: number, request: FlightRequest): Observable<Flight> {
+    return this.http.put<Flight>(`${this.baseUrl}/flights/${id}`, request, { context: formContext() });
+  }
+
+  /** Statut et retard. Pour annuler un vol : status CANCELLED (le vol reste visible et libère avion et équipage). */
+  changeFlightStatus(id: number, update: FlightStatusUpdate): Observable<Flight> {
+    return this.http.patch<Flight>(`${this.baseUrl}/flights/${id}/status`, update);
+  }
+
+  fares(filters: { flightId?: number } = {}): Observable<Fare[]> {
+    return this.http.get<Fare[]>(`${this.baseUrl}/fares`, { params: toParams(filters) });
+  }
+
+  /** Le formulaire affiche lui-même l'erreur (ex. plus de places vendues que de sièges). */
+  createFare(request: FareRequest): Observable<Fare> {
+    return this.http.post<Fare>(`${this.baseUrl}/fares`, request, { context: formContext() });
+  }
+
+  updateFare(id: number, request: FareRequest): Observable<Fare> {
+    return this.http.put<Fare>(`${this.baseUrl}/fares/${id}`, request, { context: formContext() });
+  }
+
+  deleteFare(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/fares/${id}`);
   }
 
   aircraft(): Observable<Aircraft[]> {
