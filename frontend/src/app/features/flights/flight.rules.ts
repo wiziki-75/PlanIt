@@ -267,6 +267,18 @@ export function isValidSlot(slot: FlightSlot): boolean {
   return start !== null && end !== null && end > start;
 }
 
+/** Durée lisible entre deux instants, ex. « 1 h 30 », « 45 min », « 8 h ». Null si le créneau est invalide. */
+export function flightDuration(departure: string, arrival: string): string | null {
+  const start = time(departure);
+  const end = time(arrival);
+  if (start === null || end === null || end <= start) return null;
+  const minutes = Math.round((end - start) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${String(rest).padStart(2, '0')}` : `${hours} h`;
+}
+
 /** Deux intervalles [début, fin[ se chevauchent (même règle que les requêtes de l'API). */
 export function overlaps(startA: string, endA: string, startB: string, endB: string): boolean {
   return Date.parse(startA) < Date.parse(endB) && Date.parse(endA) > Date.parse(startB);

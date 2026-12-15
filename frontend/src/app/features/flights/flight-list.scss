@@ -21,3 +21,8 @@ tr.cancelled td {
 .warning {
   color: var(--mat-sys-error);
 }
+
+.actions-cell {
+  text-align: right;
+  width: 56px;
+}

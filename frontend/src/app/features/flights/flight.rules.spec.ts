@@ -3,6 +3,7 @@ import {
   aircraftConflicts,
   ConflictCode,
   flightConflicts,
+  flightDuration,
   FlightDraft,
   overlaps,
   pilotConflicts,
@@ -370,6 +371,15 @@ describe('flight rules', () => {
   });
 
   describe('helpers', () => {
+    it('writes the flight duration', () => {
+      expect(flightDuration('2026-12-20T07:00:00Z', '2026-12-20T08:30:00Z')).toBe('1 h 30');
+      expect(flightDuration('2026-12-20T07:00:00Z', '2026-12-20T07:45:00Z')).toBe('45 min');
+      expect(flightDuration('2026-12-20T07:00:00Z', '2026-12-20T15:05:00Z')).toBe('8 h 05');
+      expect(flightDuration('2026-12-20T07:00:00Z', '2026-12-20T15:00:00Z')).toBe('8 h');
+      expect(flightDuration('2026-12-20T07:00:00Z', '2026-12-20T07:00:00Z')).toBeNull();
+      expect(flightDuration('', '2026-12-20T07:00:00Z')).toBeNull();
+    });
+
     it('treats intervals as [start, end[', () => {
       expect(overlaps('2026-12-20T07:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T07:59:00Z', '2026-12-20T09:00:00Z')).toBe(true);
       expect(overlaps('2026-12-20T07:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T08:00:00Z', '2026-12-20T09:00:00Z')).toBe(false);

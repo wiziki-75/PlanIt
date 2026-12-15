@@ -6,6 +6,9 @@ import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpRequest } from '@angular/common/http';
 import { Aircraft, Airport, Flight } from '../../core/api/api.models';
+import { AppRole } from '../../core/auth/auth.config';
+import { AuthService } from '../../core/auth/auth.service';
+import { fakeAuthService } from '../../core/auth/auth.testing';
 import { FlightList } from './flight-list';
 
 const FLIGHT: Flight = {
@@ -41,8 +44,10 @@ const isFlights = (req: HttpRequest<unknown>) => req.url === '/api/flights';
 
 describe('FlightList', () => {
   let http: HttpTestingController;
+  let roles: AppRole[];
 
   beforeEach(() => {
+    roles = ['planner'];
     registerLocaleData(localeFr);
     TestBed.configureTestingModule({
       imports: [FlightList],
@@ -50,6 +55,7 @@ describe('FlightList', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: LOCALE_ID, useValue: 'fr-FR' },
+        { provide: AuthService, useFactory: () => fakeAuthService({ roles }) },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -63,6 +69,7 @@ describe('FlightList', () => {
     TestBed.tick();
     http.expectOne('/api/aircraft').flush([AIRCRAFT]);
     http.expectOne('/api/airports').flush([AIRPORT]);
+    if (!roles.includes('pilot')) http.expectOne('/api/pilots').flush([]);
     return fixture;
   }
 
@@ -141,5 +148,25 @@ describe('FlightList', () => {
     await flushFlights(fixture, null, 500);
 
     expect(text(fixture)).toContain("n'ont pas pu être chargés");
+  });
+
+  it('lets planners create and edit flights', async () => {
+    const fixture = await create();
+    await flushFlights(fixture, [FLIGHT]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const add = [...element.querySelectorAll('button')].find((b) => b.textContent?.includes('Nouveau vol'));
+    expect(add?.disabled).toBe(false);
+    expect(element.querySelector('[aria-label="Actions pour PL101"]')).not.toBeNull();
+  });
+
+  it('shows the flights read-only to pilots', async () => {
+    roles = ['pilot'];
+    const fixture = await create();
+    await flushFlights(fixture, [FLIGHT]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).not.toContain('Nouveau vol');
+    expect(element.querySelector('[aria-label="Actions pour PL101"]')).toBeNull();
   });
 });

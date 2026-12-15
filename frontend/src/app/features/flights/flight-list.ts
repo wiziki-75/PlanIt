@@ -3,18 +3,22 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { Flight, FlightStatus } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
+import { AuthService } from '../../core/auth/auth.service';
 import { AirportTimePipe } from '../../shared/airport-time.pipe';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { FLIGHT_STATUS } from '../../shared/labels';
 import { load } from '../../shared/load';
+import { FlightActions } from './flight-actions';
 import {
   defaultFlightFilters,
   FlightListFilters,
@@ -30,7 +34,9 @@ import {
     FormsModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
@@ -43,6 +49,11 @@ import {
 })
 export class FlightList {
   private readonly api = inject(PlanitApi);
+  private readonly auth = inject(AuthService);
+  private readonly actions = inject(FlightActions);
+
+  /** Créer et modifier des vols : admin et planificateur (les pilotes consultent). */
+  protected readonly canWrite = computed(() => this.auth.hasRole('admin') || this.auth.hasRole('planner'));
 
   protected readonly filters = signal<FlightListFilters>(defaultFlightFilters());
   protected readonly periodInverted = computed(() => isPeriodInverted(this.filters()));
@@ -56,8 +67,17 @@ export class FlightList {
 
   protected readonly aircraft = load(this.api.aircraft());
   protected readonly airports = load(this.api.airports());
+  /** Pilotes : seulement utiles au formulaire, donc chargés pour ceux qui peuvent l'ouvrir. */
+  protected readonly pilots = this.canWrite() ? load(this.api.pilots()) : null;
+  /** Le formulaire a besoin des avions, des pilotes et des aéroports. */
+  protected readonly formReady = computed(
+    () => !!this.aircraft.data() && !!this.airports.data() && !!this.pilots?.data(),
+  );
   protected readonly statuses = Object.entries(FLIGHT_STATUS) as [FlightStatus, { label: string }][];
-  protected readonly columns = ['flightNumber', 'route', 'departure', 'arrival', 'aircraft', 'crew', 'status'];
+  protected readonly columns = computed(() => {
+    const columns = ['flightNumber', 'route', 'departure', 'arrival', 'aircraft', 'crew', 'status'];
+    return this.canWrite() ? [...columns, 'actions'] : columns;
+  });
 
   protected status(flight: Flight) {
     return FLIGHT_STATUS[flight.status];
@@ -69,5 +89,21 @@ export class FlightList {
 
   protected resetFilters(): void {
     this.filters.set(defaultFlightFilters());
+  }
+
+  protected add(): void {
+    this.actions.edit(this.formData()).subscribe(() => this.flights.reload());
+  }
+
+  protected edit(flight: Flight): void {
+    this.actions.edit({ ...this.formData(), flight }).subscribe(() => this.flights.reload());
+  }
+
+  private formData() {
+    return {
+      aircraft: this.aircraft.data() ?? [],
+      pilots: this.pilots?.data() ?? [],
+      airports: this.airports.data() ?? [],
+    };
   }
 }
