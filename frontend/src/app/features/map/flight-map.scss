@@ -1,0 +1,106 @@
+:host {
+  display: block;
+}
+
+.live-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.map-wrapper {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--mat-sys-level1);
+}
+
+.map {
+  height: calc(100vh - 220px);
+  min-height: 360px;
+  background: #cfe3f2;
+}
+
+.simulated,
+.overlay {
+  position: absolute;
+  z-index: 1000; // au-dessus des couches de Leaflet
+}
+
+.simulated {
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font: var(--mat-sys-label-large);
+  box-shadow: var(--mat-sys-level2);
+}
+
+.simulated.real {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.overlay {
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--mat-sys-level2);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Avion : la rotation est appliquée à l'élément interne (Leaflet positionne l'élément externe).
+:host ::ng-deep .plane-icon {
+  background: none;
+  border: none;
+}
+
+:host ::ng-deep .plane {
+  width: 32px;
+  height: 32px;
+  color: #0b57d0;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+  transition: transform 0.3s linear;
+}
+
+:host ::ng-deep .plane svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+:host ::ng-deep .popup-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+:host ::ng-deep .popup-line {
+  margin-top: 2px;
+}
+
+:host ::ng-deep .popup-delay {
+  color: #92400e;
+}
+
+:host ::ng-deep .plane.radar {
+  color: #15803d;
+}
+
+:host ::ng-deep .popup-real {
+  color: #166534;
+  font-weight: 600;
+}
