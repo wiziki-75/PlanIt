@@ -32,10 +32,16 @@ describe('Shell', () => {
   it('shows the navigation and the connected user', async () => {
     const { html, sidenav } = await render({ roles: ['planner'] });
     expect(html.querySelector('.brand')?.textContent).toContain('PlanIt');
-    expect(html.querySelectorAll('mat-nav-list a').length).toBe(6);
+    expect(html.querySelectorAll('mat-nav-list a').length).toBe(7);
     expect(sidenav?.opened).toBe(true);
     expect(html.querySelector('.user')?.textContent).toContain('Planner Demo');
     expect(html.querySelector('.user')?.textContent).toContain('Planificateur');
+  });
+
+  it('hides the planning from pilots', async () => {
+    const { html } = await render({ roles: ['pilot'] });
+    expect(html.querySelector('a[href="/planning"]')).toBeNull();
+    expect(html.querySelectorAll('mat-nav-list a').length).toBe(6);
   });
 
   it('hides the navigation from an account without a PlanIt role', async () => {

@@ -19,7 +19,13 @@ export const anonymousGuard: CanActivateFn = () =>
 export const appRoleGuard: CanActivateFn = () =>
   inject(AuthService).hasAppRole() ? true : inject(Router).createUrlTree(['/pending']);
 
-/** Page d'accueil : le planning si l'utilisateur est connecté, sinon la page de connexion. */
+/** Page d'accueil : la liste des vols si l'utilisateur est connecté, sinon la page de connexion. */
 export function homeRedirect(): string {
   return inject(AuthService).authenticated() ? '/flights' : '/login';
 }
+
+/** Pages de gestion (planning) : admin et planificateur seulement. Un pilote est renvoyé sur la liste des vols. */
+export const plannerGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.hasRole('admin') || auth.hasRole('planner') ? true : inject(Router).createUrlTree(['/flights']);
+};

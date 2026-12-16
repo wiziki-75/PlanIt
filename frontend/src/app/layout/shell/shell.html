@@ -36,7 +36,7 @@
 <mat-sidenav-container class="container">
   <mat-sidenav #sidenav mode="side" [opened]="showNav()" class="sidenav">
     <mat-nav-list>
-      @for (item of navItems; track item.path) {
+      @for (item of navItems(); track item.path) {
         <a
           mat-list-item
           [routerLink]="item.path"

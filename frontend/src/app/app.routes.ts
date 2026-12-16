@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, appRoleGuard, authGuard, homeRedirect } from './core/auth/auth.guards';
+import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, plannerGuard } from './core/auth/auth.guards';
 import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
-  // Accueil : le planning si l'utilisateur est connecté, sinon la page de connexion.
+  // Accueil : la liste des vols si l'utilisateur est connecté, sinon la page de connexion.
   { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
     path: 'login',
@@ -37,6 +37,12 @@ export const routes: Routes = [
             path: 'profile',
             title: 'Mon profil · PlanIt',
             loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+          },
+          {
+            path: 'planning',
+            title: 'Planning · PlanIt',
+            canActivate: [plannerGuard],
+            loadComponent: () => import('./features/planning/planning').then((m) => m.Planning),
           },
           {
             path: 'flights',

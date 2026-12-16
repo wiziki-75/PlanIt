@@ -1,0 +1,80 @@
+<app-page-header title="Planning" [subtitle]="periodLabel()" />
+
+<div class="toolbar">
+  <button mat-stroked-button (click)="today()">Aujourd'hui</button>
+  <button
+    mat-icon-button
+    [attr.aria-label]="view() === 'week' ? 'Semaine précédente' : 'Jour précédent'"
+    (click)="shift(-1)"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    [attr.aria-label]="view() === 'week' ? 'Semaine suivante' : 'Jour suivant'"
+    (click)="shift(1)"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  <input #date type="date" aria-label="Aller à une date" [value]="day()" (change)="goTo(date.value)" />
+
+  <mat-button-toggle-group
+    aria-label="Période affichée"
+    hideSingleSelectionIndicator
+    [value]="view()"
+    (change)="view.set($event.value)"
+  >
+    <mat-button-toggle value="day">Jour</mat-button-toggle>
+    <mat-button-toggle value="week">Semaine</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <span class="zone">Heures affichées : {{ zoneLabel() }}</span>
+</div>
+
+@if (data(); as d) {
+  <section aria-labelledby="indicators-title">
+    <h2 id="indicators-title">Indicateurs du {{ dayLabel() }}</h2>
+    <app-day-indicators [indicators]="indicators()!" (flightSelect)="selectedId.set($event.id)" />
+  </section>
+
+  <app-planning-filters class="filters" [(filters)]="filters" [types]="aircraftTypes()" [airports]="airports.data() ?? []" />
+
+  <div class="layout">
+    <app-planning-gantt
+      [data]="d"
+      [issues]="issues()"
+      [filters]="filters()"
+      [period]="period()"
+      [now]="now()"
+      [day]="day()"
+      [selectedId]="selectedId()"
+      [canMove]="!moving()"
+      (flightSelect)="selectedId.set($event.id)"
+      (daySelect)="goTo($event)"
+      (flightMove)="move($event)"
+    />
+    @if (selected(); as flight) {
+      <app-flight-panel
+        [flight]="flight"
+        [issues]="selectedIssues()"
+        [suggestions]="suggestions()"
+        [canMove]="!moving()"
+        [formReady]="!!airports.data()"
+        (closed)="selectedId.set(null)"
+        (edit)="edit($event)"
+        (cancelFlight)="cancel($event)"
+        (assign)="move($event)"
+      />
+    }
+  </div>
+  <p class="hint">
+    Glissez un vol pas encore parti vers un autre avion pour le réaffecter. Sans souris : ouvrez le vol, puis
+    « Modifier / affecter ».
+  </p>
+} @else if (failed()) {
+  <app-empty-state icon="cloud_off" message="Le planning n'a pas pu être chargé.">
+    <button mat-button (click)="reload()">Réessayer</button>
+  </app-empty-state>
+} @else {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+}

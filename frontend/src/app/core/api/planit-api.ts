@@ -56,6 +56,14 @@ export class PlanitApi {
     return this.http.patch<Flight>(`${this.baseUrl}/flights/${id}/status`, update);
   }
 
+  /**
+   * Change seulement l'avion du vol (null : sans avion), avec les mêmes règles qu'une modification complète.
+   * Le planning affiche lui-même le refus.
+   */
+  changeFlightAircraft(id: number, aircraftId: number | null): Observable<Flight> {
+    return this.http.patch<Flight>(`${this.baseUrl}/flights/${id}/aircraft`, { aircraftId }, { context: formContext() });
+  }
+
   fares(filters: { flightId?: number } = {}): Observable<Fare[]> {
     return this.http.get<Fare[]>(`${this.baseUrl}/fares`, { params: toParams(filters) });
   }
@@ -96,7 +104,8 @@ export class PlanitApi {
     return this.http.get<AircraftType[]>(`${this.baseUrl}/aircraft-types`);
   }
 
-  maintenances(filters: { aircraftId?: number } = {}): Observable<Maintenance[]> {
+  /** `from` / `to` (instants ISO) : maintenances qui touchent cette période. */
+  maintenances(filters: { aircraftId?: number; from?: string; to?: string } = {}): Observable<Maintenance[]> {
     return this.http.get<Maintenance[]>(`${this.baseUrl}/maintenances`, { params: toParams(filters) });
   }
 
