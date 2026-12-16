@@ -11,6 +11,10 @@ export interface Airport {
   name: string;
   city: string;
   country: string;
+  /** Fuseau IANA (ex. « Europe/Paris ») : les horaires du vol s'affichent dans ce fuseau. */
+  timezone: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface Aircraft {
@@ -135,17 +139,96 @@ export interface CrewRequestInput {
   message?: string | null;
 }
 
+/** Aéroport tel que résumé dans un vol. */
+export interface FlightAirport {
+  id: number;
+  iataCode: string;
+  city: string;
+  /** Fuseau IANA de l'aéroport (ex. « Europe/Paris »). */
+  timezone: string;
+}
+
+/** Vol. Les horaires sont des instants ISO en UTC, à afficher dans le fuseau de l'aéroport. */
 export interface Flight {
   id: number;
   flightNumber: string;
-  departureAirport: { id: number; iataCode: string; city: string };
-  arrivalAirport: { id: number; iataCode: string; city: string };
+  departureAirport: FlightAirport;
+  arrivalAirport: FlightAirport;
   scheduledDeparture: string;
   scheduledArrival: string;
+  /** Retard en minutes, 0 si le vol est à l'heure. */
+  delayMinutes: number;
+  /** Calculé par l'API : horaire prévu + retard. */
+  estimatedDeparture: string;
+  estimatedArrival: string;
   aircraft: { id: number; registration: string; model: string } | null;
   captain: { id: number; fullName: string } | null;
   firstOfficer: { id: number; fullName: string } | null;
   status: FlightStatus;
+}
+
+/**
+ * Création (POST) ou modification (PUT /api/flights/{id}) d'un vol.
+ * L'avion et l'équipage sont facultatifs : ils peuvent être affectés plus tard.
+ */
+export interface FlightRequest {
+  /** Ex. « PL101 » : se répète chaque jour, unique avec l'heure de départ. */
+  flightNumber: string;
+  departureAirportId: number;
+  arrivalAirportId: number;
+  /** Instants ISO en UTC. */
+  scheduledDeparture: string;
+  scheduledArrival: string;
+  aircraftId?: number | null;
+  /** Doit avoir le grade CAPTAIN. */
+  captainId?: number | null;
+  firstOfficerId?: number | null;
+  /** SCHEDULED par défaut. */
+  status?: FlightStatus;
+  /** 0 par défaut. */
+  delayMinutes?: number;
+}
+
+/** Suivi d'un vol (PATCH /api/flights/{id}/status) : sert aussi à l'annuler. */
+export interface FlightStatusUpdate {
+  status: FlightStatus;
+  /** Garde le retard actuel s'il est absent. */
+  delayMinutes?: number;
+}
+
+/** Filtres de la liste des vols (GET /api/flights). Dates : instants ISO. */
+export interface FlightFilters {
+  status?: FlightStatus;
+  /** Vols partant à partir de cet instant. */
+  from?: string;
+  /** Vols partant avant cet instant. */
+  to?: string;
+  /** Vols partant de cet aéroport ou y arrivant. */
+  airportId?: number;
+  aircraftId?: number;
+  /** Vols où ce pilote est commandant ou copilote. */
+  pilotId?: number;
+}
+
+export type CabinClass = 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
+
+/** Tarif d'une classe sur un vol. */
+export interface Fare {
+  id: number;
+  flightId: number;
+  flightNumber: string;
+  cabinClass: CabinClass;
+  price: number;
+  seatsSold: number;
+}
+
+/** Création ou modification d'un tarif : un seul par classe et par vol ; flightId est ignoré en modification. */
+export interface FareRequest {
+  flightId: number;
+  cabinClass: CabinClass;
+  price: number;
+  /** Ne peut pas dépasser le nombre de sièges de l'avion affecté. */
+  seatsSold: number;
 }
 
 /** Bloc réservé au pilote dans le profil (lecture seule). Dates au format ISO AAAA-MM-JJ. */

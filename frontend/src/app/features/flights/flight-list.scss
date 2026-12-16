@@ -1,0 +1,28 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reset {
+  align-self: center;
+  margin-bottom: 20px;
+}
+
+// Un vol annulé reste visible, mais en retrait.
+tr.cancelled td {
+  opacity: 0.6;
+}
+
+.count {
+  margin-top: 8px;
+}
+
+.warning {
+  color: var(--mat-sys-error);
+}
+
+.actions-cell {
+  text-align: right;
+  width: 56px;
+}
