@@ -87,6 +87,11 @@ public class Flight {
         changeStatus(status, delayMinutes);
     }
 
+    /** Null : le vol n'a plus d'avion. */
+    public void changeAircraft(Aircraft aircraft) {
+        this.aircraft = aircraft;
+    }
+
     public void changeStatus(FlightStatus status, int delayMinutes) {
         this.status = status;
         this.delayMinutes = delayMinutes;
