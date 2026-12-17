@@ -38,10 +38,16 @@ describe('Shell', () => {
     expect(html.querySelector('.user')?.textContent).toContain('Planificateur');
   });
 
-  it('hides the planning from pilots', async () => {
+  it('hides the planning from pilots and shows them their space', async () => {
     const { html } = await render({ roles: ['pilot'] });
     expect(html.querySelector('a[href="/planning"]')).toBeNull();
-    expect(html.querySelectorAll('mat-nav-list a').length).toBe(6);
+    expect(html.querySelector('a[href="/my-space"]')?.textContent).toContain('Mon espace');
+    expect(html.querySelectorAll('mat-nav-list a').length).toBe(7);
+  });
+
+  it('hides the pilot space from planners', async () => {
+    const { html } = await render({ roles: ['planner'] });
+    expect(html.querySelector('a[href="/my-space"]')).toBeNull();
   });
 
   it('hides the navigation from an account without a PlanIt role', async () => {

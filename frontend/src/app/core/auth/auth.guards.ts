@@ -24,6 +24,10 @@ export function homeRedirect(): string {
   return inject(AuthService).authenticated() ? '/flights' : '/login';
 }
 
+/** Espace pilote : réservé aux pilotes. Les autres comptes sont renvoyés sur la liste des vols. */
+export const pilotGuard: CanActivateFn = () =>
+  inject(AuthService).hasRole('pilot') ? true : inject(Router).createUrlTree(['/flights']);
+
 /** Pages de gestion (planning) : admin et planificateur seulement. Un pilote est renvoyé sur la liste des vols. */
 export const plannerGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

@@ -17,6 +17,8 @@ interface NavItem {
   icon: string;
   /** Entrée réservée aux admins et planificateurs (voir plannerGuard). */
   plannerOnly?: boolean;
+  /** Entrée réservée aux pilotes (voir pilotGuard). */
+  pilotOnly?: boolean;
 }
 
 /** Layout commun : barre du haut (avec l'utilisateur connecté), menu latéral et zone de contenu. */
@@ -41,6 +43,7 @@ export class Shell {
   protected readonly auth = inject(AuthService);
 
   private readonly allItems: NavItem[] = [
+    { path: '/my-space', label: 'Mon espace', icon: 'dashboard', pilotOnly: true },
     { path: '/planning', label: 'Planning', icon: 'view_timeline', plannerOnly: true },
     { path: '/flights', label: 'Vols', icon: 'flight_takeoff' },
     { path: '/map', label: 'Carte', icon: 'public' },
@@ -52,7 +55,8 @@ export class Shell {
 
   protected readonly navItems = computed(() => {
     const planner = this.auth.hasRole('admin') || this.auth.hasRole('planner');
-    return this.allItems.filter((item) => planner || !item.plannerOnly);
+    const pilot = this.auth.hasRole('pilot');
+    return this.allItems.filter((item) => (planner || !item.plannerOnly) && (pilot || !item.pilotOnly));
   });
 
   /** Le menu n'est utile qu'aux comptes qui ont un rôle PlanIt. */

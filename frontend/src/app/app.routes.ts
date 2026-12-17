@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, plannerGuard } from './core/auth/auth.guards';
+import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, pilotGuard, plannerGuard } from './core/auth/auth.guards';
 import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
@@ -37,6 +37,12 @@ export const routes: Routes = [
             path: 'profile',
             title: 'Mon profil · PlanIt',
             loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+          },
+          {
+            path: 'my-space',
+            title: 'Mon espace · PlanIt',
+            canActivate: [pilotGuard],
+            loadComponent: () => import('./features/pilot-space/pilot-dashboard').then((m) => m.PilotDashboard),
           },
           {
             path: 'planning',

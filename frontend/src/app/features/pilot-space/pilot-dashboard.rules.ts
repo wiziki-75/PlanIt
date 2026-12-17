@@ -2,8 +2,7 @@ import { CrewRequest, Flight, Pilot } from '../../core/api/api.models';
 import { formatInZone } from '../../shared/zoned-time';
 import { isoDay } from '../flights/flight-filters';
 import { periodOf } from '../planning/planning.rules';
-import { daysUntil, parseIsoDate } from '../profile/profile.rules';
-import { pilotMedicalStatus } from '../pilots/pilot.rules';
+import { daysUntil, medicalStatus, parseIsoDate } from '../profile/profile.rules';
 
 /**
  * Tableau de bord du pilote (PLANIT-9), sans dépendance à Angular : prochain vol, heures prévues,
@@ -114,7 +113,7 @@ export interface PilotAlert {
 export function pilotAlerts(
   flights: Flight[],
   requests: CrewRequest[],
-  pilot: Pilot | null,
+  pilot: Pick<Pilot, 'medicalExpiryDate'> | null,
   now: Date = new Date(),
 ): PilotAlert[] {
   const alerts: PilotAlert[] = [];
@@ -142,7 +141,7 @@ export function pilotAlerts(
   }
 
   if (pilot) {
-    const status = pilotMedicalStatus(pilot, now);
+    const status = pilot.medicalExpiryDate ? medicalStatus(pilot.medicalExpiryDate, now) : 'EXPIRED';
     if (status === 'EXPIRED') {
       alerts.push({
         tone: 'danger',
