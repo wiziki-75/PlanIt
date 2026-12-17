@@ -45,6 +45,12 @@ export const routes: Routes = [
             loadComponent: () => import('./features/pilot-space/pilot-dashboard').then((m) => m.PilotDashboard),
           },
           {
+            path: 'my-planning',
+            title: 'Mon planning · PlanIt',
+            canActivate: [pilotGuard],
+            loadComponent: () => import('./features/pilot-space/my-planning').then((m) => m.MyPlanning),
+          },
+          {
             path: 'planning',
             title: 'Planning · PlanIt',
             canActivate: [plannerGuard],

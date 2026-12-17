@@ -1,4 +1,8 @@
 <app-page-header title="Mon espace" [subtitle]="firstName() ? 'Bonjour ' + firstName() + ' !' : ''">
+  <a mat-stroked-button routerLink="/my-planning">
+    <mat-icon>calendar_month</mat-icon>
+    Mon planning
+  </a>
   <a mat-stroked-button routerLink="/requests">
     <mat-icon>inbox</mat-icon>
     Mes demandes

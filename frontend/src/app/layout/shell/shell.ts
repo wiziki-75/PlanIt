@@ -44,6 +44,7 @@ export class Shell {
 
   private readonly allItems: NavItem[] = [
     { path: '/my-space', label: 'Mon espace', icon: 'dashboard', pilotOnly: true },
+    { path: '/my-planning', label: 'Mon planning', icon: 'calendar_month', pilotOnly: true },
     { path: '/planning', label: 'Planning', icon: 'view_timeline', plannerOnly: true },
     { path: '/flights', label: 'Vols', icon: 'flight_takeoff' },
     { path: '/map', label: 'Carte', icon: 'public' },

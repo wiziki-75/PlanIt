@@ -42,12 +42,14 @@ describe('Shell', () => {
     const { html } = await render({ roles: ['pilot'] });
     expect(html.querySelector('a[href="/planning"]')).toBeNull();
     expect(html.querySelector('a[href="/my-space"]')?.textContent).toContain('Mon espace');
-    expect(html.querySelectorAll('mat-nav-list a').length).toBe(7);
+    expect(html.querySelector('a[href="/my-planning"]')?.textContent).toContain('Mon planning');
+    expect(html.querySelectorAll('mat-nav-list a').length).toBe(8);
   });
 
   it('hides the pilot space from planners', async () => {
     const { html } = await render({ roles: ['planner'] });
     expect(html.querySelector('a[href="/my-space"]')).toBeNull();
+    expect(html.querySelector('a[href="/my-planning"]')).toBeNull();
   });
 
   it('hides the navigation from an account without a PlanIt role', async () => {
