@@ -113,6 +113,37 @@ dd {
   margin: 4px 0 0;
 }
 
+// --- Problèmes signalés ---
+
+.issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    padding: 10px 0;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+
+    &:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+  }
+}
+
+.issue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-body-small);
+}
+
+.issue-message {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+
 // Sur téléphone, départ et arrivée l'un sous l'autre.
 @media (max-width: 480px) {
   .schedule {

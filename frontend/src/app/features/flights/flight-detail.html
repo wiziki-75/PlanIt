@@ -19,6 +19,12 @@
     [subtitle]="f.departureAirport.city + ' (' + f.departureAirport.iataCode + ') → ' + f.arrivalAirport.city + ' (' + f.arrivalAirport.iataCode + ')'"
   >
     <app-status-badge [label]="v.status.label" [tone]="v.status.tone" />
+    @if (reporterId(); as pilotId) {
+      <button mat-stroked-button (click)="reportIssue(f, pilotId)">
+        <mat-icon>report_problem</mat-icon>
+        Signaler un problème
+      </button>
+    }
   </app-page-header>
 
   @if (v.cancelled) {
@@ -114,4 +120,21 @@
       </div>
     </dl>
   </section>
+
+  @if (issues().length) {
+    <section class="card" aria-labelledby="issues-title">
+      <h2 id="issues-title">Problèmes signalés</h2>
+      <ul class="issues">
+        @for (issue of issues(); track issue.id) {
+          <li>
+            <div class="issue-head">
+              <app-status-badge [label]="issueStatus[issue.status].label" [tone]="issueStatus[issue.status].tone" />
+              <span class="muted">{{ issue.pilot.fullName }} · le {{ issue.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+            </div>
+            <p class="issue-message">{{ issue.message }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 }
