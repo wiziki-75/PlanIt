@@ -62,6 +62,7 @@ export const CREW_REQUEST_TYPE: Record<CrewRequestType, string> = {
   UNAVAILABILITY: 'Indisponibilité',
   FLIGHT_ASSIGNMENT: 'Demande de vol',
   FLIGHT_WITHDRAWAL: 'Retrait d’un vol',
+  FLIGHT_ISSUE: 'Problème sur un vol',
 };
 
 export const CREW_REQUEST_STATUS: Record<CrewRequestStatus, { label: string; tone: BadgeTone }> = {

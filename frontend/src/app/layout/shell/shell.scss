@@ -61,3 +61,14 @@
 .content {
   padding: 24px;
 }
+
+// Téléphone : moins de marge autour des pages.
+@media (max-width: 600px) {
+  .content {
+    padding: 16px 12px;
+  }
+
+  .brand span {
+    font: var(--mat-sys-title-medium);
+  }
+}

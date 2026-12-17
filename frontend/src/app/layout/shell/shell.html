@@ -34,7 +34,13 @@
 </mat-toolbar>
 
 <mat-sidenav-container class="container">
-  <mat-sidenav #sidenav mode="side" [opened]="showNav()" class="sidenav">
+  <mat-sidenav
+    #sidenav
+    class="sidenav"
+    [mode]="handset() ? 'over' : 'side'"
+    [opened]="showNav() && !handset()"
+    [autoFocus]="false"
+  >
     <mat-nav-list>
       @for (item of navItems(); track item.path) {
         <a
@@ -43,6 +49,7 @@
           routerLinkActive
           #rla="routerLinkActive"
           [activated]="rla.isActive"
+          (click)="handset() && sidenav.close()"
         >
           <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
           <span matListItemTitle>{{ item.label }}</span>

@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, plannerGuard } from './core/auth/auth.guards';
+import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, pilotGuard, plannerGuard } from './core/auth/auth.guards';
 import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
-  // Accueil : la liste des vols si l'utilisateur est connecté, sinon la page de connexion.
+  // Accueil : l'espace pilote pour un pilote, la liste des vols pour les autres, sinon la page de connexion.
   { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
     path: 'login',
@@ -39,6 +39,18 @@ export const routes: Routes = [
             loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
           },
           {
+            path: 'my-space',
+            title: 'Mon espace · PlanIt',
+            canActivate: [pilotGuard],
+            loadComponent: () => import('./features/pilot-space/pilot-dashboard').then((m) => m.PilotDashboard),
+          },
+          {
+            path: 'my-planning',
+            title: 'Mon planning · PlanIt',
+            canActivate: [pilotGuard],
+            loadComponent: () => import('./features/pilot-space/my-planning').then((m) => m.MyPlanning),
+          },
+          {
             path: 'planning',
             title: 'Planning · PlanIt',
             canActivate: [plannerGuard],
@@ -50,6 +62,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/flights/flight-list').then((m) => m.FlightList),
           },
           {
+            path: 'flights/:id',
+            title: 'Détail du vol · PlanIt',
+            loadComponent: () => import('./features/flights/flight-detail').then((m) => m.FlightDetail),
+          },
+          {
             path: 'map',
             title: 'Carte des vols · PlanIt',
             loadComponent: () => import('./features/map/flight-map').then((m) => m.FlightMap),
@@ -57,11 +74,13 @@ export const routes: Routes = [
           {
             path: 'aircraft',
             title: 'Flotte · PlanIt',
+            canActivate: [plannerGuard],
             loadComponent: () => import('./features/aircraft/aircraft-list').then((m) => m.AircraftList),
           },
           {
             path: 'aircraft/:id',
             title: 'Fiche avion · PlanIt',
+            canActivate: [plannerGuard],
             loadComponent: () => import('./features/aircraft/aircraft-detail').then((m) => m.AircraftDetail),
           },
           {

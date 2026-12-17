@@ -56,9 +56,11 @@ export class RequestList {
   /** Seul un pilote crée une demande, pour lui-même : l'administrateur y répond. */
   protected readonly isPilot = computed(() => this.auth.hasRole('pilot'));
   private readonly me = this.isPilot() ? load(this.api.me()) : null;
-  private readonly allFlights = this.isPilot() ? load(this.api.flights()) : null;
+  /** Ses vols (l'API ne renvoie que les siens) et les vols ouverts, pour les demandes liées à un vol. */
+  private readonly myFlights = this.isPilot() ? load(this.api.flights()) : null;
+  private readonly openFlights = this.isPilot() ? load(this.api.openFlights()) : null;
   protected readonly canCreate = computed(() => this.isPilot() && !!this.me?.data()?.pilotId);
-  protected readonly formReady = computed(() => !!this.allFlights?.data());
+  protected readonly formReady = computed(() => !!this.myFlights?.data() && !!this.openFlights?.data());
 
   /** Seul l'administrateur répond aux demandes. */
   protected readonly canDecide = computed(() => this.auth.hasRole('admin'));
@@ -94,11 +96,14 @@ export class RequestList {
   protected create(): void {
     const pilotId = this.me?.data()?.pilotId;
     if (!pilotId) return;
-    const flights: Flight[] = (this.allFlights?.data() ?? []).filter(
+    const flights: Flight[] = (this.myFlights?.data() ?? []).filter(
       (f) => f.status !== 'ARRIVED' && f.status !== 'CANCELLED',
     );
+    const openFlights = this.openFlights?.data() ?? [];
     this.dialog
-      .open<RequestFormDialog, RequestFormData, CrewRequest>(RequestFormDialog, { data: { pilotId, flights } })
+      .open<RequestFormDialog, RequestFormData, CrewRequest>(RequestFormDialog, {
+        data: { pilotId, flights, openFlights },
+      })
       .afterClosed()
       .subscribe((created) => {
         if (!created) return;

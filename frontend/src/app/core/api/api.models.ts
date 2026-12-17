@@ -113,7 +113,7 @@ export interface PilotRequest {
   qualificationIds: number[];
 }
 
-export type CrewRequestType = 'LEAVE' | 'SICK_LEAVE' | 'UNAVAILABILITY' | 'FLIGHT_ASSIGNMENT' | 'FLIGHT_WITHDRAWAL';
+export type CrewRequestType = 'LEAVE' | 'SICK_LEAVE' | 'UNAVAILABILITY' | 'FLIGHT_ASSIGNMENT' | 'FLIGHT_WITHDRAWAL' | 'FLIGHT_ISSUE';
 export type CrewRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 
 /** Demande envoyée par un pilote (congé, indisponibilité, affectation ou retrait d'un vol). */
@@ -165,6 +165,21 @@ export interface Flight {
   captain: { id: number; fullName: string } | null;
   firstOfficer: { id: number; fullName: string } | null;
   status: FlightStatus;
+}
+
+/**
+ * Vol à venir dont l'équipage est incomplet (GET /api/flights/open), pour une demande d'affectation.
+ * Résumé seulement : un pilote ne voit pas l'avion ni l'équipage des vols qui ne sont pas les siens.
+ */
+export interface OpenFlight {
+  id: number;
+  flightNumber: string;
+  departureAirport: FlightAirport;
+  arrivalAirport: FlightAirport;
+  scheduledDeparture: string;
+  scheduledArrival: string;
+  /** Places libres dans l'équipage. */
+  openSeats: PilotRank[];
 }
 
 /**

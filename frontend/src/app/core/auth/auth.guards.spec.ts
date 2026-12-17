@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AppRole } from './auth.config';
-import { appRoleGuard, authGuard, plannerGuard } from './auth.guards';
+import { appRoleGuard, authGuard, homeRedirect, pilotGuard, plannerGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { fakeAuthService } from './auth.testing';
 
@@ -56,5 +56,44 @@ describe('plannerGuard', () => {
     expect(run(['planner'])).toBe(true);
     expect(run(['pilot', 'planner'])).toBe(true);
     expect(run(['pilot'])).toBe('/flights');
+  });
+});
+
+describe('pilotGuard', () => {
+  function run(roles: AppRole[]) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: fakeAuthService({ roles }) }],
+    });
+    const result = TestBed.runInInjectionContext(() =>
+      pilotGuard({} as ActivatedRouteSnapshot, { url: '/my-space' } as RouterStateSnapshot),
+    );
+    return result instanceof UrlTree ? TestBed.inject(Router).serializeUrl(result) : result;
+  }
+
+  it('lets pilots in, and sends the other accounts to the flights', () => {
+    expect(run(['pilot'])).toBe(true);
+    expect(run(['pilot', 'planner'])).toBe(true);
+    expect(run(['planner'])).toBe('/flights');
+    expect(run(['admin'])).toBe('/flights');
+  });
+});
+
+describe('homeRedirect', () => {
+  function run(options: { roles?: AppRole[]; authenticated?: boolean }) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: fakeAuthService(options) }],
+    });
+    return TestBed.runInInjectionContext(() => homeRedirect());
+  }
+
+  it('opens the pilot space for a pilot and the flights for the other accounts', () => {
+    expect(run({ authenticated: false })).toBe('/login');
+    expect(run({ roles: ['pilot'] })).toBe('/my-space');
+    expect(run({ roles: ['pilot', 'planner'] })).toBe('/flights');
+    expect(run({ roles: ['admin'] })).toBe('/flights');
+    // Un compte sans rôle est ensuite renvoyé vers la page d'attente par appRoleGuard.
+    expect(run({ roles: [] })).toBe('/flights');
   });
 });

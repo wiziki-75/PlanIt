@@ -26,3 +26,13 @@ tr.cancelled td {
   text-align: right;
   width: 56px;
 }
+
+// Le numéro de vol ouvre son détail.
+.flight-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

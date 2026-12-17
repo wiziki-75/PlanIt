@@ -3,6 +3,7 @@ package com.planit.flight;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import com.planit.aircraft.Aircraft;
 import com.planit.aircraft.AircraftService;
@@ -19,6 +20,7 @@ import com.planit.maintenance.MaintenanceStatus;
 import com.planit.pilot.Pilot;
 import com.planit.pilot.PilotRank;
 import com.planit.pilot.PilotService;
+import com.planit.security.CurrentUser;
 import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -39,10 +41,12 @@ public class FlightService {
     private final MaintenanceRepository maintenanceRepository;
     private final CrewRequestRepository crewRequestRepository;
     private final FareRepository fareRepository;
+    private final CurrentUser currentUser;
 
     public FlightService(FlightRepository repository, AirportService airportService, AircraftService aircraftService,
                          PilotService pilotService, MaintenanceRepository maintenanceRepository,
-                         CrewRequestRepository crewRequestRepository, FareRepository fareRepository) {
+                         CrewRequestRepository crewRequestRepository, FareRepository fareRepository,
+                         CurrentUser currentUser) {
         this.repository = repository;
         this.airportService = airportService;
         this.aircraftService = aircraftService;
@@ -50,10 +54,23 @@ public class FlightService {
         this.maintenanceRepository = maintenanceRepository;
         this.crewRequestRepository = crewRequestRepository;
         this.fareRepository = fareRepository;
+        this.currentUser = currentUser;
     }
 
+    /**
+     * Un pilote ne voit que ses vols (commandant ou copilote), quel que soit le filtre pilotId.
+     * Un compte pilote sans profil pilote ne vole sur aucun vol : liste vide.
+     */
     public List<FlightDto> findAll(FlightStatus status, Instant from, Instant to, Long airportId, Long aircraftId,
                                    Long pilotId) {
+        if (currentUser.isPilotOnly()) {
+            Optional<Pilot> pilot = currentUser.pilot();
+            if (pilot.isEmpty()) {
+                return List.of();
+            }
+            pilotId = pilot.get().getId();
+        }
+        Long filteredPilotId = pilotId;
         Specification<Flight> spec = (root, query, cb) -> cb.conjunction();
         if (status != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
@@ -73,16 +90,38 @@ public class FlightService {
             spec = spec.and((root, query, cb) ->
                     cb.equal(root.join("aircraft", JoinType.LEFT).get("id"), aircraftId));
         }
-        if (pilotId != null) {
+        if (filteredPilotId != null) {
             spec = spec.and((root, query, cb) -> cb.or(
-                    cb.equal(root.join("captain", JoinType.LEFT).get("id"), pilotId),
-                    cb.equal(root.join("firstOfficer", JoinType.LEFT).get("id"), pilotId)));
+                    cb.equal(root.join("captain", JoinType.LEFT).get("id"), filteredPilotId),
+                    cb.equal(root.join("firstOfficer", JoinType.LEFT).get("id"), filteredPilotId)));
         }
         return repository.findAll(spec, Sort.by("scheduledDeparture")).stream().map(FlightDto::from).toList();
     }
 
+    /** Le vol d'un autre pilote est introuvable pour un pilote (404) : on ne révèle pas qu'il existe. */
     public FlightDto findById(Long id) {
-        return repository.findWithDetailsById(id).map(FlightDto::from).orElseThrow(() -> notFound(id));
+        Flight flight = repository.findWithDetailsById(id).orElseThrow(() -> notFound(id));
+        if (currentUser.isPilotOnly()
+                && currentUser.pilot().filter(flight::isCrewMember).isEmpty()) {
+            throw notFound(id);
+        }
+        return FlightDto.from(flight);
+    }
+
+    /**
+     * Vols à venir, pas encore partis, dont l'équipage est incomplet : un pilote peut demander à y être affecté.
+     * Un pilote ne reçoit que ceux où il a une place possible : pas déjà dans l'équipage, et le grade
+     * de commandant s'il ne reste que la place de commandant.
+     */
+    public List<OpenFlightDto> findOpen() {
+        Instant now = Instant.now();
+        List<Flight> flights = repository.findOpen(FlightStatus.NOT_DEPARTED, now);
+        if (!currentUser.isPilotOnly()) {
+            return flights.stream().map(OpenFlightDto::from).toList();
+        }
+        return currentUser.pilot()
+                .map(pilot -> flights.stream().filter(f -> f.hasSeatFor(pilot, now)).map(OpenFlightDto::from).toList())
+                .orElse(List.of());
     }
 
     @Transactional

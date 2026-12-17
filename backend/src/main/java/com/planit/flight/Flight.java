@@ -6,6 +6,7 @@ import java.time.Instant;
 import com.planit.aircraft.Aircraft;
 import com.planit.airport.Airport;
 import com.planit.pilot.Pilot;
+import com.planit.pilot.PilotRank;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -100,6 +101,17 @@ public class Flight {
     public boolean isCrewMember(Pilot pilot) {
         return (captain != null && captain.getId().equals(pilot.getId()))
                 || (firstOfficer != null && firstOfficer.getId().equals(pilot.getId()));
+    }
+
+    /**
+     * Vrai si le pilote peut demander à rejoindre le vol : vol à venir pas encore parti, pilote absent
+     * de l'équipage, et une place libre pour lui (copilote, ou commandant s'il en a le grade).
+     */
+    public boolean hasSeatFor(Pilot pilot, Instant now) {
+        if (!FlightStatus.NOT_DEPARTED.contains(status) || !scheduledDeparture.isAfter(now) || isCrewMember(pilot)) {
+            return false;
+        }
+        return firstOfficer == null || (captain == null && pilot.getRank() == PilotRank.CAPTAIN);
     }
 
     public Instant getEstimatedDeparture() {
