@@ -96,6 +96,30 @@ describe('RequestFormDialog', () => {
     expect(page.flightChoices().map((f: { flightNumber: string }) => f.flightNumber)).toEqual(['PL101']);
   });
 
+  it('reports an issue on an own flight with a required description', () => {
+    const { fixture, http, form } = setup();
+    const page = fixture.componentInstance as any;
+    form.patchValue({ type: 'FLIGHT_ISSUE' });
+    expect(page.flightChoices().map((f: { flightNumber: string }) => f.flightNumber)).toEqual(['PL101']);
+
+    form.patchValue({ flightId: 9, message: '   ' });
+    page.save();
+    http.expectNone('/api/crew-requests');
+
+    form.patchValue({ message: ' Climatisation en panne ' });
+    page.save();
+    const req = http.expectOne('/api/crew-requests');
+    expect(req.request.body).toMatchObject({ type: 'FLIGHT_ISSUE', flightId: 9, startDate: null, message: 'Climatisation en panne' });
+  });
+
+  it('keeps the message optional for the other requests', () => {
+    const { form } = setup();
+    form.patchValue({ type: 'FLIGHT_ISSUE' });
+    expect(form.controls.message.invalid).toBe(true);
+    form.patchValue({ type: 'LEAVE' });
+    expect(form.controls.message.valid).toBe(true);
+  });
+
   it('describes the free crew seats', () => {
     expect(openSeatsLabel({ openSeats: ['CAPTAIN'] })).toBe('place de commandant libre');
     expect(openSeatsLabel({ openSeats: ['CAPTAIN', 'FIRST_OFFICER'] })).toBe('places de commandant et de copilote libres');

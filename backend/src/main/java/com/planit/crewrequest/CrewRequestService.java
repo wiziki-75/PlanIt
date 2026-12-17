@@ -154,6 +154,15 @@ public class CrewRequestService {
                     throw new BusinessRuleException("The pilot is not on the crew of flight " + flight.getFlightNumber());
                 }
             }
+            case FLIGHT_ISSUE -> {
+                // Un pilote ne signale un problème que sur un vol où il est dans l'équipage.
+                if (!onCrew) {
+                    throw new BusinessRuleException("The pilot is not on the crew of flight " + flight.getFlightNumber());
+                }
+                if (input.message() == null || input.message().isBlank()) {
+                    throw new BusinessRuleException("A message describing the issue is required");
+                }
+            }
             case FLIGHT_ASSIGNMENT -> {
                 if (onCrew) {
                     throw new BusinessRuleException("The pilot is already on the crew of flight "

@@ -14,7 +14,9 @@ public enum CrewRequestType {
     /** Demande à être affecté à un vol. */
     FLIGHT_ASSIGNMENT,
     /** Demande à être retiré d'un vol. */
-    FLIGHT_WITHDRAWAL;
+    FLIGHT_WITHDRAWAL,
+    /** Signale un problème sur un de ses vols ; le message décrit le problème. */
+    FLIGHT_ISSUE;
 
     /** Absences : une fois approuvées, le pilote ne peut pas être affecté à un vol sur la période. */
     public static final Set<CrewRequestType> ABSENCES = EnumSet.of(LEAVE, SICK_LEAVE, UNAVAILABILITY);

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,13 +16,13 @@ import { CREW_REQUEST_TYPE } from '../../shared/labels';
 export interface RequestFormData {
   /** Le pilote connecté : il ne peut faire une demande que pour lui-même. */
   pilotId: number;
-  /** Ses vols ni arrivés ni annulés : ceux dont il peut demander le retrait. */
+  /** Ses vols ni arrivés ni annulés : ceux dont il peut demander le retrait ou signaler un problème. */
   flights: Flight[];
   /** Vols à l'équipage incomplet où il peut prendre une place : ceux qu'il peut demander. */
   openFlights: OpenFlight[];
 }
 
-const FLIGHT_TYPES: CrewRequestType[] = ['FLIGHT_ASSIGNMENT', 'FLIGHT_WITHDRAWAL'];
+const FLIGHT_TYPES: CrewRequestType[] = ['FLIGHT_ASSIGNMENT', 'FLIGHT_WITHDRAWAL', 'FLIGHT_ISSUE'];
 
 /** Fenêtre « Nouvelle demande » : une absence (dates) ou une demande liée à un vol. Se ferme avec la demande créée. */
 @Component({
@@ -84,8 +84,11 @@ const FLIGHT_TYPES: CrewRequestType[] = ['FLIGHT_ASSIGNMENT', 'FLIGHT_WITHDRAWAL
         }
 
         <mat-form-field>
-          <mat-label>Message (facultatif)</mat-label>
+          <mat-label>{{ type() === 'FLIGHT_ISSUE' ? 'Description du problème' : 'Message (facultatif)' }}</mat-label>
           <textarea matInput rows="3" maxlength="1000" formControlName="message"></textarea>
+          @if (form.controls.message.invalid) {
+            <mat-error>Décrivez le problème.</mat-error>
+          }
         </mat-form-field>
 
         @if (error()) {
@@ -144,7 +147,7 @@ export class RequestFormDialog {
   protected readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
   protected readonly isFlightRequest = computed(() => FLIGHT_TYPES.includes(this.type()));
 
-  /** Demande de vol : les vols ouverts, avec les places libres ; retrait : ses propres vols. */
+  /** Demande de vol : les vols ouverts, avec les places libres ; retrait ou problème : ses propres vols. */
   protected readonly flightChoices = computed(() =>
     this.type() === 'FLIGHT_ASSIGNMENT'
       ? this.data.openFlights.map((f) => ({ ...f, seats: openSeatsLabel(f) }))
@@ -152,7 +155,8 @@ export class RequestFormDialog {
   );
 
   constructor() {
-    // Les champs obligatoires dépendent du type : dates pour une absence, vol pour une demande de vol.
+    // Les champs obligatoires dépendent du type : dates pour une absence, vol pour une demande de vol,
+    // et un message pour un problème sur un vol.
     // Les vols proposés aussi : le vol choisi pour un type n'a pas de sens pour l'autre.
     this.form.controls.type.valueChanges.subscribe(() => {
       this.form.controls.flightId.setValue(null);
@@ -163,11 +167,13 @@ export class RequestFormDialog {
 
   private updateValidators(): void {
     const flight = FLIGHT_TYPES.includes(this.form.controls.type.value);
-    const { flightId, startDate, endDate } = this.form.controls;
+    const issue = this.form.controls.type.value === 'FLIGHT_ISSUE';
+    const { flightId, startDate, endDate, message } = this.form.controls;
     flightId.setValidators(flight ? Validators.required : []);
     startDate.setValidators(flight ? [] : Validators.required);
     endDate.setValidators(flight ? [] : Validators.required);
-    [flightId, startDate, endDate].forEach((c) => c.updateValueAndValidity({ emitEvent: false }));
+    message.setValidators(issue ? [Validators.maxLength(1000), notBlank] : Validators.maxLength(1000));
+    [flightId, startDate, endDate, message].forEach((c) => c.updateValueAndValidity({ emitEvent: false }));
   }
 
   protected save(): void {
@@ -197,6 +203,11 @@ export class RequestFormDialog {
       },
     });
   }
+}
+
+/** Obligatoire et pas seulement des espaces (l'API refuse un message vide). */
+function notBlank(control: AbstractControl<string>): ValidationErrors | null {
+  return control.value?.trim() ? null : { required: true };
 }
 
 /** Ex. « place de copilote libre », « places de commandant et de copilote libres ». */

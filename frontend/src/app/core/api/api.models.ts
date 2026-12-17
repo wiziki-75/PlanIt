@@ -113,7 +113,7 @@ export interface PilotRequest {
   qualificationIds: number[];
 }
 
-export type CrewRequestType = 'LEAVE' | 'SICK_LEAVE' | 'UNAVAILABILITY' | 'FLIGHT_ASSIGNMENT' | 'FLIGHT_WITHDRAWAL';
+export type CrewRequestType = 'LEAVE' | 'SICK_LEAVE' | 'UNAVAILABILITY' | 'FLIGHT_ASSIGNMENT' | 'FLIGHT_WITHDRAWAL' | 'FLIGHT_ISSUE';
 export type CrewRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
 
 /** Demande envoyée par un pilote (congé, indisponibilité, affectation ou retrait d'un vol). */
