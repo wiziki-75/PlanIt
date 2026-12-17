@@ -168,6 +168,21 @@ export interface Flight {
 }
 
 /**
+ * Vol à venir dont l'équipage est incomplet (GET /api/flights/open), pour une demande d'affectation.
+ * Résumé seulement : un pilote ne voit pas l'avion ni l'équipage des vols qui ne sont pas les siens.
+ */
+export interface OpenFlight {
+  id: number;
+  flightNumber: string;
+  departureAirport: FlightAirport;
+  arrivalAirport: FlightAirport;
+  scheduledDeparture: string;
+  scheduledArrival: string;
+  /** Places libres dans l'équipage. */
+  openSeats: PilotRank[];
+}
+
+/**
  * Création (POST) ou modification (PUT /api/flights/{id}) d'un vol.
  * L'avion et l'équipage sont facultatifs : ils peuvent être affectés plus tard.
  */

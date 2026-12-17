@@ -56,6 +56,14 @@ public class FlightController {
         return service.findAll(status, from, to, airportId, aircraftId, pilotId);
     }
 
+    @GetMapping("/open")
+    @Operation(summary = "Upcoming flights whose crew is incomplete, for flight assignment requests",
+            description = "A short summary only. A pilot gets the flights where they could take a free seat: "
+                    + "not already on the crew, and the CAPTAIN rank when only the captain seat is free.")
+    public List<OpenFlightDto> findOpen() {
+        return service.findOpen();
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get a flight by id", description = "404 for a pilot asking for a flight they do not fly.")
     public FlightDto findById(@PathVariable Long id) {

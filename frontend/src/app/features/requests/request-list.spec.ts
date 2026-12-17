@@ -61,6 +61,7 @@ describe('RequestList', () => {
     const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
     http.expectOne('/api/me').flush({ roles: ['pilot'], pilotId: 4 });
     http.expectOne('/api/flights').flush([]);
+    http.expectOne('/api/flights/open').flush([]);
     await fixture.whenStable();
 
     button(fixture, 'Nouvelle demande').click();

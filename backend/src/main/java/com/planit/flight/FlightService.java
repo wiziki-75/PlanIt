@@ -102,10 +102,26 @@ public class FlightService {
     public FlightDto findById(Long id) {
         Flight flight = repository.findWithDetailsById(id).orElseThrow(() -> notFound(id));
         if (currentUser.isPilotOnly()
-                && currentUser.pilot().filter(pilot -> isCrewMember(flight, pilot)).isEmpty()) {
+                && currentUser.pilot().filter(flight::isCrewMember).isEmpty()) {
             throw notFound(id);
         }
         return FlightDto.from(flight);
+    }
+
+    /**
+     * Vols à venir, pas encore partis, dont l'équipage est incomplet : un pilote peut demander à y être affecté.
+     * Un pilote ne reçoit que ceux où il a une place possible : pas déjà dans l'équipage, et le grade
+     * de commandant s'il ne reste que la place de commandant.
+     */
+    public List<OpenFlightDto> findOpen() {
+        Instant now = Instant.now();
+        List<Flight> flights = repository.findOpen(FlightStatus.NOT_DEPARTED, now);
+        if (!currentUser.isPilotOnly()) {
+            return flights.stream().map(OpenFlightDto::from).toList();
+        }
+        return currentUser.pilot()
+                .map(pilot -> flights.stream().filter(f -> f.hasSeatFor(pilot, now)).map(OpenFlightDto::from).toList())
+                .orElse(List.of());
     }
 
     @Transactional
@@ -271,11 +287,6 @@ public class FlightService {
             throw new ConflictException("Pilot %s is already assigned to another flight at this time"
                     .formatted(name));
         }
-    }
-
-    private static boolean isCrewMember(Flight flight, Pilot pilot) {
-        return (flight.getCaptain() != null && flight.getCaptain().getId().equals(pilot.getId()))
-                || (flight.getFirstOfficer() != null && flight.getFirstOfficer().getId().equals(pilot.getId()));
     }
 
     private Flight getEntity(Long id) {

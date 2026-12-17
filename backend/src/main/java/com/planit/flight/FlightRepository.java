@@ -23,6 +23,17 @@ public interface FlightRepository extends JpaRepository<Flight, Long>, JpaSpecif
             "captain", "captain.user", "firstOfficer", "firstOfficer.user"})
     Optional<Flight> findWithDetailsById(Long id);
 
+    /** Vols qui partent après `now`, dans l'un des statuts donnés, sans commandant ou sans copilote. */
+    @EntityGraph(attributePaths = {"departureAirport", "arrivalAirport", "captain", "firstOfficer"})
+    @Query("""
+            select f from Flight f
+            where f.status in :statuses
+              and f.scheduledDeparture > :now
+              and (f.captain is null or f.firstOfficer is null)
+            order by f.scheduledDeparture
+            """)
+    List<Flight> findOpen(@Param("statuses") java.util.Collection<FlightStatus> statuses, @Param("now") Instant now);
+
     boolean existsByFlightNumberAndScheduledDepartureAndIdNot(String flightNumber, Instant scheduledDeparture,
                                                               Long id);
 

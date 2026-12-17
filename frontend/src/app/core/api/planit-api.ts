@@ -16,6 +16,7 @@ import {
   FlightFilters,
   FlightRequest,
   FlightStatusUpdate,
+  OpenFlight,
   Maintenance,
   MaintenanceRequest,
   Me,
@@ -35,6 +36,11 @@ export class PlanitApi {
   /** Vols triés par départ prévu, éventuellement filtrés (ex. ceux d'un avion à partir d'une date). */
   flights(filters: FlightFilters = {}): Observable<Flight[]> {
     return this.http.get<Flight[]>(`${this.baseUrl}/flights`, { params: toParams({ ...filters }) });
+  }
+
+  /** Vols à venir à l'équipage incomplet. Pour un pilote : ceux où il peut prendre une place. */
+  openFlights(): Observable<OpenFlight[]> {
+    return this.http.get<OpenFlight[]>(`${this.baseUrl}/flights/open`);
   }
 
   flightById(id: number): Observable<Flight> {

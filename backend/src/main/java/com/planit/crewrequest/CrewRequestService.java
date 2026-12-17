@@ -1,5 +1,6 @@
 package com.planit.crewrequest;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -157,6 +158,11 @@ public class CrewRequestService {
                 if (onCrew) {
                     throw new BusinessRuleException("The pilot is already on the crew of flight "
                             + flight.getFlightNumber());
+                }
+                // Seulement un vol ouvert (GET /api/flights/open) : un pilote ne peut pas viser n'importe quel vol.
+                if (!flight.hasSeatFor(pilot, Instant.now())) {
+                    throw new BusinessRuleException("Flight %s has no free crew seat for this pilot"
+                            .formatted(flight.getFlightNumber()));
                 }
             }
             default -> throw new IllegalStateException("Unexpected request type " + input.type());
