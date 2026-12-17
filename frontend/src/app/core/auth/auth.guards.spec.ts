@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AppRole } from './auth.config';
-import { appRoleGuard, authGuard, pilotGuard, plannerGuard } from './auth.guards';
+import { appRoleGuard, authGuard, homeRedirect, pilotGuard, plannerGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { fakeAuthService } from './auth.testing';
 
@@ -76,5 +76,24 @@ describe('pilotGuard', () => {
     expect(run(['pilot', 'planner'])).toBe(true);
     expect(run(['planner'])).toBe('/flights');
     expect(run(['admin'])).toBe('/flights');
+  });
+});
+
+describe('homeRedirect', () => {
+  function run(options: { roles?: AppRole[]; authenticated?: boolean }) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: fakeAuthService(options) }],
+    });
+    return TestBed.runInInjectionContext(() => homeRedirect());
+  }
+
+  it('opens the pilot space for a pilot and the flights for the other accounts', () => {
+    expect(run({ authenticated: false })).toBe('/login');
+    expect(run({ roles: ['pilot'] })).toBe('/my-space');
+    expect(run({ roles: ['pilot', 'planner'] })).toBe('/flights');
+    expect(run({ roles: ['admin'] })).toBe('/flights');
+    // Un compte sans rôle est ensuite renvoyé vers la page d'attente par appRoleGuard.
+    expect(run({ roles: [] })).toBe('/flights');
   });
 });

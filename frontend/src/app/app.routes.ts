@@ -3,7 +3,7 @@ import { anonymousGuard, appRoleGuard, authGuard, homeRedirect, pilotGuard, plan
 import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
-  // Accueil : la liste des vols si l'utilisateur est connecté, sinon la page de connexion.
+  // Accueil : l'espace pilote pour un pilote, la liste des vols pour les autres, sinon la page de connexion.
   { path: '', pathMatch: 'full', redirectTo: homeRedirect },
   {
     path: 'login',
@@ -74,11 +74,13 @@ export const routes: Routes = [
           {
             path: 'aircraft',
             title: 'Flotte · PlanIt',
+            canActivate: [plannerGuard],
             loadComponent: () => import('./features/aircraft/aircraft-list').then((m) => m.AircraftList),
           },
           {
             path: 'aircraft/:id',
             title: 'Fiche avion · PlanIt',
+            canActivate: [plannerGuard],
             loadComponent: () => import('./features/aircraft/aircraft-detail').then((m) => m.AircraftDetail),
           },
           {

@@ -19,9 +19,15 @@ export const anonymousGuard: CanActivateFn = () =>
 export const appRoleGuard: CanActivateFn = () =>
   inject(AuthService).hasAppRole() ? true : inject(Router).createUrlTree(['/pending']);
 
-/** Page d'accueil : la liste des vols si l'utilisateur est connecté, sinon la page de connexion. */
+/**
+ * Page d'accueil : la page de connexion pour un visiteur, l'espace pilote pour un pilote,
+ * la liste des vols pour les autres comptes.
+ */
 export function homeRedirect(): string {
-  return inject(AuthService).authenticated() ? '/flights' : '/login';
+  const auth = inject(AuthService);
+  if (!auth.authenticated()) return '/login';
+  const pilotOnly = auth.hasRole('pilot') && !auth.hasRole('admin') && !auth.hasRole('planner');
+  return pilotOnly ? '/my-space' : '/flights';
 }
 
 /** Espace pilote : réservé aux pilotes. Les autres comptes sont renvoyés sur la liste des vols. */
