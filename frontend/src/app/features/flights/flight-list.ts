@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { Flight, FlightStatus } from '../../core/api/api.models';
 import { PlanitApi } from '../../core/api/planit-api';
 import { AuthService } from '../../core/auth/auth.service';
@@ -41,6 +42,7 @@ import {
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    RouterLink,
     PageHeader,
     EmptyState,
     StatusBadge,

@@ -1,0 +1,117 @@
+<a mat-button [routerLink]="back().link" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  {{ back().label }}
+</a>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (error() === 'not-found') {
+  <app-empty-state icon="search_off" message="Ce vol est introuvable, ou il ne fait pas partie de vos vols." />
+} @else if (error() || !view()) {
+  <app-empty-state icon="cloud_off" message="Le vol n'a pas pu être chargé.">
+    <button mat-button (click)="reload()">Réessayer</button>
+  </app-empty-state>
+} @else {
+  @let v = view()!;
+  @let f = v.flight;
+  <app-page-header
+    [title]="'Vol ' + f.flightNumber"
+    [subtitle]="f.departureAirport.city + ' (' + f.departureAirport.iataCode + ') → ' + f.arrivalAirport.city + ' (' + f.arrivalAirport.iataCode + ')'"
+  >
+    <app-status-badge [label]="v.status.label" [tone]="v.status.tone" />
+  </app-page-header>
+
+  @if (v.cancelled) {
+    <p class="banner danger" role="status">
+      <mat-icon>cancel</mat-icon>
+      Ce vol est annulé.
+    </p>
+  } @else if (v.delayed) {
+    <p class="banner warning" role="status">
+      <mat-icon>schedule</mat-icon>
+      @if (v.delayText) {
+        Vol retardé de {{ v.delayText }} : départ estimé à
+        {{ f.estimatedDeparture | airportTime: f.departureAirport.timezone : 'time' }}.
+      } @else {
+        Vol retardé.
+      }
+    </p>
+  }
+
+  <section class="card">
+    <h2>Horaires</h2>
+    <div class="schedule">
+      <div class="stop">
+        <span class="label">Départ · {{ f.departureAirport.iataCode }}</span>
+        <span class="time" [class.struck]="v.delay && !v.cancelled">
+          {{ f.scheduledDeparture | airportTime: f.departureAirport.timezone }}
+        </span>
+        @if (v.delay && !v.cancelled) {
+          <span class="estimated">
+            Estimé {{ f.estimatedDeparture | airportTime: f.departureAirport.timezone }} ({{ v.delay }})
+          </span>
+        }
+        <span class="muted">Heure locale · {{ f.scheduledDeparture | airportTime: f.departureAirport.timezone : 'offset' }}</span>
+      </div>
+      <div class="leg">
+        <mat-icon>flight</mat-icon>
+        @if (v.duration) {
+          <span>{{ v.duration }}</span>
+        }
+      </div>
+      <div class="stop">
+        <span class="label">Arrivée · {{ f.arrivalAirport.iataCode }}</span>
+        <span class="time" [class.struck]="v.delay && !v.cancelled">
+          {{ f.scheduledArrival | airportTime: f.arrivalAirport.timezone }}
+        </span>
+        @if (v.delay && !v.cancelled) {
+          <span class="estimated">
+            Estimée {{ f.estimatedArrival | airportTime: f.arrivalAirport.timezone }} ({{ v.delay }})
+          </span>
+        }
+        <span class="muted">Heure locale · {{ f.scheduledArrival | airportTime: f.arrivalAirport.timezone : 'offset' }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Avion et équipage</h2>
+    <dl class="facts">
+      <div>
+        <dt>Avion</dt>
+        <dd>
+          @if (f.aircraft; as aircraft) {
+            @if (canOpenAircraft()) {
+              <a [routerLink]="['/aircraft', aircraft.id]">{{ aircraft.registration }}</a>
+            } @else {
+              {{ aircraft.registration }}
+            }
+            <span class="muted">· {{ aircraft.model }}</span>
+          } @else {
+            <span class="muted">Pas encore affecté</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Commandant de bord</dt>
+        <dd>
+          @if (f.captain; as captain) {
+            {{ captain.fullName }}
+          } @else {
+            <span class="muted">Pas encore affecté</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Copilote</dt>
+        <dd>
+          @if (f.firstOfficer; as firstOfficer) {
+            {{ firstOfficer.fullName }}
+          } @else {
+            <span class="muted">Pas encore affecté</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+}

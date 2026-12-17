@@ -56,6 +56,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/flights/flight-list').then((m) => m.FlightList),
           },
           {
+            path: 'flights/:id',
+            title: 'Détail du vol · PlanIt',
+            loadComponent: () => import('./features/flights/flight-detail').then((m) => m.FlightDetail),
+          },
+          {
             path: 'map',
             title: 'Carte des vols · PlanIt',
             loadComponent: () => import('./features/map/flight-map').then((m) => m.FlightMap),

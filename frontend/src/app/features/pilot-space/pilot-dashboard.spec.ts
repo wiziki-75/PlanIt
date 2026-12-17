@@ -71,6 +71,7 @@ describe('PilotDashboard', () => {
     expect(card).toContain('Commandant de bord');
     expect(card).toContain('Lucas Petit');
     expect(html.textContent).toContain('Bonjour Claire');
+    expect(html.querySelector('.next-flight a.flight-number')?.getAttribute('href')).toBe('/flights/2');
   });
 
   it('flags a delayed next flight and a cancelled one', async () => {
@@ -87,6 +88,7 @@ describe('PilotDashboard', () => {
     expect(alerts[0]).toContain('annulé');
     expect(alerts[1]).toContain('PL102');
     expect(alerts[1]).toContain('retardé de 40 min');
+    expect(html.querySelector('.alert a')?.getAttribute('href')).toBe('/flights/1');
   });
 
   it('shows a flight in progress', async () => {

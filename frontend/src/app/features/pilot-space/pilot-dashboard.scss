@@ -74,6 +74,22 @@ h2 {
 
 .flight-number {
   font: var(--mat-sys-headline-small);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.alert-message {
+  flex: 1;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
 }
 
 .delay {

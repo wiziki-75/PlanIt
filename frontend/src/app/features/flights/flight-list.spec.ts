@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { HttpRequest } from '@angular/common/http';
 import { Aircraft, Airport, Flight } from '../../core/api/api.models';
 import { AppRole } from '../../core/auth/auth.config';
@@ -54,6 +55,7 @@ describe('FlightList', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: LOCALE_ID, useValue: 'fr-FR' },
         { provide: AuthService, useFactory: () => fakeAuthService({ roles }) },
       ],
@@ -94,6 +96,14 @@ describe('FlightList', () => {
     // 06:00 UTC le 12/12 = 07:00 à Paris (UTC+1).
     expect(text(fixture)).toContain('sam. 12 déc., 07:00');
     expect(text(fixture)).toContain('Heure locale CDG · UTC+1');
+  });
+
+  it('links each flight number to its detail page', async () => {
+    const fixture = await create();
+    await flushFlights(fixture, [FLIGHT]);
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.flight-link');
+    expect(link?.getAttribute('href')).toBe('/flights/1');
+    expect(link?.textContent).toContain('PL101');
   });
 
   it('loads the upcoming flights by default', async () => {

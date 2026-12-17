@@ -17,7 +17,10 @@
       @for (alert of alerts(); track alert.message) {
         <div class="alert" [class]="'alert tone-' + alert.tone" role="status">
           <mat-icon>{{ alert.icon }}</mat-icon>
-          <span>{{ alert.message }}</span>
+          <span class="alert-message">{{ alert.message }}</span>
+          @if (alert.flightId) {
+            <a mat-button [routerLink]="['/flights', alert.flightId]">Voir le vol</a>
+          }
         </div>
       }
     </section>
@@ -27,7 +30,7 @@
     <h2 id="next-flight-title">{{ next()?.inFlight ? 'Vol en cours' : 'Prochain vol' }}</h2>
     @if (next(); as next) {
       <div class="flight-head">
-        <span class="flight-number">{{ next.flight.flightNumber }}</span>
+        <a class="flight-number" [routerLink]="['/flights', next.flight.id]">{{ next.flight.flightNumber }}</a>
         @if (next.inFlight) {
           <app-status-badge label="En vol" tone="info" />
         } @else {
@@ -97,6 +100,12 @@
           </dd>
         </div>
       </dl>
+      <div class="card-actions">
+        <a mat-stroked-button [routerLink]="['/flights', next.flight.id]">
+          Détail du vol
+          <mat-icon iconPositionEnd>chevron_right</mat-icon>
+        </a>
+      </div>
     } @else {
       <app-empty-state icon="event_available" message="Aucun vol n'est prévu pour vous pour le moment." />
     }
