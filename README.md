@@ -112,7 +112,7 @@ frontend/src/app/
   core/                 services transverses : accès API, notifications, gestion globale des erreurs
   layout/               layout commun (barre du haut + menu), page 404
   shared/               composants réutilisables (page-header, empty-state, status-badge), libellés
-  features/<domaine>/   une page par domaine (flights, aircraft, pilots, airports)
+  features/<domaine>/   une page par domaine (planning, flights, aircraft, pilots, airports)
 ```
 
 ### Erreurs
@@ -197,7 +197,7 @@ L'API est protégée par Keycloak : chaque appel à `/api/**` doit envoyer un je
 |---|---|
 | sans jeton | Uniquement l'inscription (`POST /api/auth/register`) |
 | aucun (compte tout juste inscrit) | Uniquement `GET /api/me` |
-| `pilot` | Lecture ; création et annulation de **ses** demandes (congés, vols) |
+| `pilot` | Lecture, sauf la page Planning ; création et annulation de **ses** demandes (congés, vols) |
 | `planner` | Lecture et écriture, validation des demandes |
 | `admin` | Tout, y compris la gestion des utilisateurs (`/api/users`) |
 

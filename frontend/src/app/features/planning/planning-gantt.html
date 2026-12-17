@@ -1,0 +1,133 @@
+<div class="scroller" #scroller>
+  <div class="head">
+    <div class="side">Avion</div>
+    <div class="track" [style.width.px]="width()">
+      @for (tick of ticks(); track tick.key) {
+        @if (isWeek()) {
+          <button
+            type="button"
+            class="tick day"
+            title="Afficher les indicateurs de ce jour"
+            [class.current]="tick.key === day()"
+            [attr.aria-pressed]="tick.key === day()"
+            [style.left.px]="tick.left"
+            [style.width.px]="tick.width"
+            (click)="daySelect.emit(tick.key)"
+          >
+            {{ tick.label }}
+          </button>
+        } @else {
+          <span class="tick" [style.left.px]="tick.left" [style.width.px]="tick.width">{{ tick.label }}</span>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="lines" aria-hidden="true" [style.width.px]="width()">
+      @for (tick of ticks(); track tick.key) {
+        <i [style.left.px]="tick.left"></i>
+      }
+      @if (nowLeft() !== null) {
+        <i class="now" [style.left.px]="nowLeft()"></i>
+      }
+    </div>
+
+    @for (row of rows(); track row.key) {
+      @let verdict = verdicts()?.get(row.key);
+      <div
+        class="row"
+        role="group"
+        [attr.aria-label]="row.aircraft ? 'Avion ' + row.aircraft.registration : 'Vols à affecter'"
+        [class.unassigned]="!row.aircraft"
+        [class.refused]="verdict?.refused"
+        [style.--lanes]="row.lanes"
+        (dragover)="dragOver($event, row.key)"
+        (drop)="drop($event, row.aircraft)"
+      >
+        <div class="side">
+          <strong>{{ row.aircraft?.registration ?? 'À affecter (' + row.blocks.length + ')' }}</strong>
+          @if (verdict) {
+            <span class="verdict">
+              <mat-icon inline>{{ verdict.refused ? 'block' : 'check_circle' }}</mat-icon>{{ verdict.label }}
+            </span>
+          } @else if (row.aircraft; as a) {
+            <span>{{ a.active ? a.model : 'Hors service' }}</span>
+          } @else {
+            <span>Vols sans avion</span>
+          }
+        </div>
+
+        <div class="track" [style.width.px]="width()">
+          @for (block of row.blocks; track block.key) {
+            @if (block.kind === 'flight') {
+              <div
+                role="button"
+                tabindex="0"
+                [class]="'block ' + block.text.tone"
+                [class.conflict]="block.text.severity === 'conflict'"
+                [class.warning]="block.text.severity === 'warning'"
+                [class.dimmed]="block.dimmed"
+                [class.selected]="selectedId() === block.flight.id"
+                [class.movable]="canMove() && block.movable"
+                [class.lifted]="dragged()?.key === block.key"
+                [style.left.px]="block.left"
+                [style.width.px]="block.width"
+                [style.--lane]="block.lane"
+                [attr.draggable]="canMove() && block.movable"
+                [attr.title]="block.text.description"
+                [attr.aria-label]="block.text.description"
+                (click)="flightSelect.emit(block.flight)"
+                (keydown.enter)="flightSelect.emit(block.flight)"
+                (keydown.space)="$event.preventDefault(); flightSelect.emit(block.flight)"
+                (dragstart)="dragStart($event, block)"
+                (dragend)="dragEnd()"
+              >
+                <i class="bar" [style.left.px]="block.bar.left" [style.width.px]="block.bar.width"></i>
+                @if (block.bar.delay > 0) {
+                  <i
+                    class="bar late"
+                    [style.left.px]="block.bar.left + block.bar.width"
+                    [style.width.px]="block.bar.delay"
+                  ></i>
+                }
+                <span class="title">{{ block.text.title }}</span>
+                <span>{{ block.text.status }}</span>
+                @if (block.text.reason) {
+                  <span class="reason">
+                    <mat-icon inline>{{ block.text.severity === 'conflict' ? 'warning' : 'visibility' }}</mat-icon
+                    >{{ block.text.reason }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <div
+                role="note"
+                [class]="'block maintenance ' + block.text.tone"
+                [class.dimmed]="block.dimmed"
+                [style.left.px]="block.left"
+                [style.width.px]="block.width"
+                [style.--lane]="block.lane"
+                [attr.title]="block.text.description"
+                [attr.aria-label]="block.text.description"
+              >
+                <i class="bar" [style.left.px]="block.bar.left" [style.width.px]="block.bar.width"></i>
+                <span class="title"><mat-icon inline>build</mat-icon>{{ block.text.title }}</span>
+                <span>{{ block.text.status }}</span>
+              </div>
+            }
+          }
+          @if (hovered() === row.key && dragged(); as block) {
+            <div class="ghost" [style.left.px]="block.left" [style.width.px]="block.width"></div>
+          }
+          @if (!row.aircraft && !row.blocks.length) {
+            <span class="none">Aucun vol sans avion sur cette période.</span>
+          }
+        </div>
+      </div>
+    }
+    @if (rows().length === 1) {
+      <p class="empty">Aucun avion ne correspond aux filtres.</p>
+    }
+  </div>
+</div>

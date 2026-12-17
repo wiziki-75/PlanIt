@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+input {
+  height: 40px;
+  box-sizing: border-box;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.zone,
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.zone {
+  margin-left: auto;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.filters {
+  margin-top: 16px;
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+app-planning-gantt {
+  flex: 1;
+}
+
+app-flight-panel {
+  flex: none;
+  width: 300px;
+}
+
+// Écran étroit : le détail passe par-dessus le planning.
+@media (max-width: 1100px) {
+  app-flight-panel {
+    position: fixed;
+    inset: auto 16px 16px;
+    z-index: 5;
+    width: auto;
+    max-height: 70vh;
+    overflow: auto;
+    box-shadow: var(--mat-sys-level3);
+  }
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+}

@@ -114,6 +114,27 @@ public class FlightService {
         return FlightDto.from(flight);
     }
 
+    /**
+     * Change seulement l'avion du vol (ou le retire), avec les mêmes contrôles qu'une modification complète.
+     * Le statut, les horaires et l'équipage restent ceux de la base : un planning affiché depuis un moment
+     * ne peut pas les écraser.
+     */
+    @Transactional
+    public FlightDto changeAircraft(Long id, FlightAircraftUpdate update) {
+        Flight flight = getEntity(id);
+        if (!FlightStatus.NOT_DEPARTED.contains(flight.getStatus())) {
+            throw new BusinessRuleException("The aircraft of flight %s can no longer change: its status is %s"
+                    .formatted(flight.getFlightNumber(), flight.getStatus()));
+        }
+        Aircraft aircraft = update.aircraftId() == null ? null : aircraftService.getEntity(update.aircraftId());
+        checkCaptainRank(flight.getCaptain());
+        checkSeats(aircraft, id);
+        checkResources(flight.getScheduledDeparture(), flight.getScheduledArrival(), flight.getDepartureAirport(),
+                flight.getArrivalAirport(), aircraft, flight.getCaptain(), flight.getFirstOfficer(), id);
+        flight.changeAircraft(aircraft);
+        return FlightDto.from(flight);
+    }
+
     /** Supprime le vol et ses tarifs ; les demandes liées sont conservées, sans vol. */
     @Transactional
     public void delete(Long id) {
@@ -144,16 +165,9 @@ public class FlightService {
         FlightStatus status = request.status() == null ? FlightStatus.SCHEDULED : request.status();
         int delay = request.delayMinutes() == null ? 0 : request.delayMinutes();
 
-        if (captain != null && captain.getRank() != PilotRank.CAPTAIN) {
-            throw new BusinessRuleException("Pilot %s does not have the CAPTAIN rank".formatted(captain.getFullName()));
-        }
-        if (aircraft != null && flightId != NO_ID) {
-            int capacity = aircraft.getAircraftType().getSeatCount();
-            long seatsSold = fareRepository.sumSeatsSold(flightId, NO_ID);
-            if (seatsSold > capacity) {
-                throw new BusinessRuleException("Aircraft %s has %d seats but %d are already sold"
-                        .formatted(aircraft.getRegistration(), capacity, seatsSold));
-            }
+        checkCaptainRank(captain);
+        if (flightId != NO_ID) {
+            checkSeats(aircraft, flightId);
         }
         if (status != FlightStatus.CANCELLED) {
             checkResources(request.scheduledDeparture(), request.scheduledArrival(), departure, arrival, aircraft,
@@ -162,6 +176,25 @@ public class FlightService {
 
         flight.update(request.flightNumber(), departure, arrival, request.scheduledDeparture(),
                 request.scheduledArrival(), aircraft, captain, firstOfficer, status, delay);
+    }
+
+    private static void checkCaptainRank(Pilot captain) {
+        if (captain != null && captain.getRank() != PilotRank.CAPTAIN) {
+            throw new BusinessRuleException("Pilot %s does not have the CAPTAIN rank".formatted(captain.getFullName()));
+        }
+    }
+
+    /** L'avion doit avoir assez de sièges pour les places déjà vendues sur le vol. */
+    private void checkSeats(Aircraft aircraft, long flightId) {
+        if (aircraft == null) {
+            return;
+        }
+        int capacity = aircraft.getAircraftType().getSeatCount();
+        long seatsSold = fareRepository.sumSeatsSold(flightId, NO_ID);
+        if (seatsSold > capacity) {
+            throw new BusinessRuleException("Aircraft %s has %d seats but %d are already sold"
+                    .formatted(aircraft.getRegistration(), capacity, seatsSold));
+        }
     }
 
     /**

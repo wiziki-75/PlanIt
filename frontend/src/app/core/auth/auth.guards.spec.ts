@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { AppRole } from './auth.config';
-import { appRoleGuard, authGuard } from './auth.guards';
+import { appRoleGuard, authGuard, plannerGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { fakeAuthService } from './auth.testing';
 
@@ -36,5 +36,25 @@ describe('authGuard', () => {
       authGuard({} as ActivatedRouteSnapshot, { url: '/pilots' } as RouterStateSnapshot),
     ) as UrlTree;
     expect(TestBed.inject(Router).serializeUrl(result)).toBe('/login?redirect=%2Fpilots');
+  });
+});
+
+describe('plannerGuard', () => {
+  function run(roles: AppRole[]) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AuthService, useValue: fakeAuthService({ roles }) }],
+    });
+    const result = TestBed.runInInjectionContext(() =>
+      plannerGuard({} as ActivatedRouteSnapshot, { url: '/planning' } as RouterStateSnapshot),
+    );
+    return result instanceof UrlTree ? TestBed.inject(Router).serializeUrl(result) : result;
+  }
+
+  it('lets admins and planners in, and sends pilots to the flights', () => {
+    expect(run(['admin'])).toBe(true);
+    expect(run(['planner'])).toBe(true);
+    expect(run(['pilot', 'planner'])).toBe(true);
+    expect(run(['pilot'])).toBe('/flights');
   });
 });

@@ -85,7 +85,7 @@ Chaque domaine contient les mêmes types de fichiers. Exemple avec [flight/](../
 | `FlightDto.java` | **Réponse JSON** : ce que l'API renvoie, séparé de l'entité |
 | `FlightRequest.java` | **Corps des POST/PUT** : champs attendus et leur validation (`@NotNull`, `@Size`…) |
 
-Les endpoints de chaque ressource suivent le même schéma : `GET` liste (avec filtres en paramètres), `GET /{id}`, `POST` (201), `PUT /{id}`, `DELETE /{id}` (204). Les actions métier ont leur propre endpoint : `PATCH /api/flights/{id}/status`, `POST /api/crew-requests/{id}/approve`, etc. La liste complète est dans Swagger UI.
+Les endpoints de chaque ressource suivent le même schéma : `GET` liste (avec filtres en paramètres), `GET /{id}`, `POST` (201), `PUT /{id}`, `DELETE /{id}` (204). Les actions métier ont leur propre endpoint : `PATCH /api/flights/{id}/status`, `PATCH /api/flights/{id}/aircraft` (changer seulement l'avion, depuis le planning), `POST /api/crew-requests/{id}/approve`, etc. La liste complète est dans Swagger UI.
 
 ### Modèle de données
 
@@ -173,6 +173,7 @@ frontend/
         └── features/              une page par domaine
             ├── auth/                  pages de connexion, d'inscription et compte en attente
             ├── account/               mon compte
+            ├── planning/              planning par avion, indicateurs du jour, alertes et suggestions
             ├── flights/
             ├── aircraft/
             ├── pilots/
@@ -186,7 +187,7 @@ frontend/
 | `core/` | Services uniques de l'application | Un seul endroit appelle l'API : [planit-api.ts](../frontend/src/app/core/api/planit-api.ts) |
 | `layout/` | Ce qui entoure toutes les pages | Ajouter un lien de menu dans [shell.ts](../frontend/src/app/layout/shell/shell.ts) |
 | `shared/` | Composants et utilitaires réutilisables | Ne dépend d'aucune feature |
-| `features/` | Les écrans métier | Une feature ne dépend pas d'une autre feature |
+| `features/` | Les écrans métier | Une feature ne dépend pas d'une autre feature (exception : `planning/` réutilise les règles et les actions de `flights/`) |
 
 ### Connexion (Keycloak)
 
@@ -205,6 +206,7 @@ Les routes sont protégées par les gardes de [auth.guards.ts](../frontend/src/a
 | `authGuard` | Toutes les pages sauf `/login` et `/register` : visiteur → `/login?redirect=<page demandée>` |
 | `anonymousGuard` | `/login` et `/register` : un utilisateur déjà connecté va sur le planning |
 | `appRoleGuard` | Pages métier : compte sans rôle PlanIt → `/pending` |
+| `plannerGuard` | Planning : réservé à `admin` et `planner`, un pilote → `/flights` |
 
 Une nouvelle page métier se déclare dans le groupe protégé par `appRoleGuard` de [app.routes.ts](../frontend/src/app/app.routes.ts). Dans les tests, `fakeAuthService()` ([auth.testing.ts](../frontend/src/app/core/auth/auth.testing.ts)) remplace Keycloak.
 

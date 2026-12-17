@@ -51,7 +51,7 @@ export function isoDay(date: Date): string {
 }
 
 /** Minuit (heure du navigateur) du jour AAAA-MM-JJ, décalé de `days` jours. Null si la date est vide ou invalide. */
-function startOfDay(isoDate: string, days = 0): Date | null {
+export function startOfDay(isoDate: string, days = 0): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);

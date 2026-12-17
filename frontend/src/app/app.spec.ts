@@ -47,6 +47,12 @@ describe('App routes', () => {
     expect((await open('/login', { authenticated: true })).url).toBe('/flights');
   });
 
+  it('keeps the planning for admins and planners', async () => {
+    expect((await open('/planning', { authenticated: true, roles: ['pilot'] })).url).toBe('/flights');
+    TestBed.resetTestingModule();
+    expect((await open('/planning', { authenticated: true, roles: ['planner'] })).url).toBe('/planning');
+  });
+
   it('keeps an account without a PlanIt role on the waiting page', async () => {
     expect((await open('/flights', { authenticated: true, roles: [] })).url).toBe('/pending');
   });

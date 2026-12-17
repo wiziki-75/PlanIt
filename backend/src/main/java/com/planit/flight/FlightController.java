@@ -80,6 +80,13 @@ public class FlightController {
         return service.changeStatus(id, update);
     }
 
+    @PatchMapping("/{id}/aircraft")
+    @Operation(summary = "Move a flight to another aircraft, or leave it without aircraft",
+            description = "Same rules as a full update. Refused (422) once the flight has departed or is cancelled.")
+    public FlightDto changeAircraft(@PathVariable Long id, @Valid @RequestBody FlightAircraftUpdate update) {
+        return service.changeAircraft(id, update);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a flight", description = "Its fares are deleted; its crew requests are kept.")
