@@ -38,7 +38,8 @@ public class FlightController {
     }
 
     @GetMapping
-    @Operation(summary = "List flights ordered by scheduled departure")
+    @Operation(summary = "List flights ordered by scheduled departure",
+            description = "A pilot only gets the flights they fly (as captain or first officer), whatever the pilotId filter.")
     public List<FlightDto> findAll(
             @Parameter(description = "Only flights with this status") @RequestParam(required = false)
             FlightStatus status,
@@ -56,7 +57,7 @@ public class FlightController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a flight by id")
+    @Operation(summary = "Get a flight by id", description = "404 for a pilot asking for a flight they do not fly.")
     public FlightDto findById(@PathVariable Long id) {
         return service.findById(id);
     }
