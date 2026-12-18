@@ -35,7 +35,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 class SecurityIntegrationTests {
 
     private static final String NEW_AIRPORT = """
-            {"iataCode": "BOD", "name": "Aéroport de Bordeaux-Mérignac", "city": "Bordeaux",
+            {"iataCode": "BES", "name": "Aéroport Brest Bretagne", "city": "Brest",
              "country": "France", "timezone": "Europe/Paris"}""";
 
     @Autowired
