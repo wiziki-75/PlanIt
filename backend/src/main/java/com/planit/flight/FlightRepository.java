@@ -34,6 +34,16 @@ public interface FlightRepository extends JpaRepository<Flight, Long>, JpaSpecif
             """)
     List<Flight> findOpen(@Param("statuses") java.util.Collection<FlightStatus> statuses, @Param("now") Instant now);
 
+    /** Vols pas encore partis dont l'heure de départ prévue est passée (le retard est vérifié par l'appelant). */
+    @Query("""
+            select f from Flight f
+            where f.status in :statuses
+              and f.scheduledDeparture <= :now
+            order by f.scheduledDeparture
+            """)
+    List<Flight> findNotDepartedSince(@Param("statuses") java.util.Collection<FlightStatus> statuses,
+                                      @Param("now") Instant now);
+
     boolean existsByFlightNumberAndScheduledDepartureAndIdNot(String flightNumber, Instant scheduledDeparture,
                                                               Long id);
 
