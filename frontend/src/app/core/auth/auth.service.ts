@@ -8,6 +8,7 @@ import { APP_ROLES, AppRole, KEYCLOAK, KEYCLOAK_LOGOUT_URL, KEYCLOAK_TOKEN_URL }
 
 /** Contenu du jeton d'accès Keycloak utile à l'application. */
 interface TokenClaims {
+  sub?: string;
   preferred_username?: string;
   email?: string;
   given_name?: string;
@@ -73,6 +74,8 @@ export class AuthService {
   private refreshing?: Promise<string | undefined>;
 
   readonly authenticated = computed(() => this.session() !== undefined);
+  /** Identifiant Keycloak du compte connecté (claim sub), ou '' si personne n'est connecté. */
+  readonly userId = computed(() => this.claims()?.sub ?? '');
   readonly username = computed(() => this.claims()?.preferred_username ?? '');
   readonly email = computed(() => this.claims()?.email ?? '');
   readonly fullName = computed(() => {

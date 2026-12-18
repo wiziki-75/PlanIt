@@ -12,6 +12,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { UserRole } from '../../core/api/api.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';
 import { USER_ROLE } from '../../shared/labels';
 
 interface NavItem {
@@ -34,6 +35,7 @@ export const HANDSET_QUERY = '(max-width: 840px)';
 @Component({
   selector: 'app-shell',
   imports: [
+    ThemeToggle,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,

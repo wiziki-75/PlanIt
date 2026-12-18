@@ -9,6 +9,12 @@
   background: var(--mat-sys-surface-container-low);
 }
 
+.corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
 .card {
   width: 100%;
   max-width: 420px;

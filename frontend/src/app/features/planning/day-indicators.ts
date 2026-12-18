@@ -84,8 +84,8 @@ import { Alert, DayIndicators } from './planning.rules';
       padding: 5px 10px;
       border: 0;
       border-radius: 8px;
-      background: #fee2e2;
-      color: #7f1d1d;
+      background: var(--planit-danger-container);
+      color: var(--planit-on-danger);
       font: var(--mat-sys-body-medium);
       text-align: left;
       cursor: pointer;
@@ -96,8 +96,8 @@ import { Alert, DayIndicators } from './planning.rules';
       width: auto;
     }
     button.warning {
-      background: #fef3c7;
-      color: #713f12;
+      background: var(--planit-warning-container);
+      color: var(--planit-on-warning);
     }
     button:hover,
     button:focus-visible {

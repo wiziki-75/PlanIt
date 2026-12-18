@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
+import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';
 import { AuthError, AuthService } from '../../core/auth/auth.service';
 
 /** Seules les adresses internes à l'application sont suivies après la connexion. */
@@ -15,9 +16,10 @@ export function safeRedirect(redirect: string | undefined): string {
 /** Page de connexion : identifiant (ou e-mail) et mot de passe, vérifiés par Keycloak. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
+  imports: [ThemeToggle, ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
   styleUrl: './auth-page.scss',
   template: `
+    <app-theme-toggle class="corner" />
     <main class="card">
       <div class="brand"><mat-icon>connecting_airports</mat-icon> PlanIt</div>
       <h1>Connexion</h1>

@@ -152,8 +152,8 @@ export interface Suggestions {
       margin: 8px 0;
       padding: 10px 12px;
       border-radius: 8px;
-      background: #fee2e2;
-      color: #7f1d1d;
+      background: var(--planit-danger-container);
+      color: var(--planit-on-danger);
     }
     .conflicts p {
       margin: 4px 0 0;
@@ -163,8 +163,8 @@ export interface Suggestions {
       vertical-align: -2px;
     }
     .warnings {
-      background: #fef3c7;
-      color: #713f12;
+      background: var(--planit-warning-container);
+      color: var(--planit-on-warning);
     }
     h3 {
       margin: 12px 0 4px;
@@ -188,7 +188,7 @@ export interface Suggestions {
     }
     small {
       display: block;
-      color: #713f12;
+      color: var(--planit-on-warning);
     }
     dl {
       margin: 0;

@@ -48,18 +48,18 @@ h2 {
 }
 
 .tone-danger {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--planit-danger-container);
+  color: var(--planit-on-danger);
 }
 
 .tone-warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--planit-warning-container);
+  color: var(--planit-on-warning);
 }
 
 .tone-info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--planit-info-container);
+  color: var(--planit-on-info);
 }
 
 // --- Prochain vol ---
@@ -93,7 +93,7 @@ h2 {
 }
 
 .delay {
-  color: #b45309;
+  color: var(--planit-on-warning);
   font: var(--mat-sys-label-large);
 }
 
@@ -125,7 +125,7 @@ h2 {
 }
 
 .estimated {
-  color: #b45309;
+  color: var(--planit-on-warning);
 }
 
 .time {

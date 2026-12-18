@@ -19,20 +19,20 @@ export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
       color: var(--mat-sys-on-surface);
     }
     .tone-info {
-      background: #dbeafe;
-      color: #1e40af;
+      background: var(--planit-info-container);
+      color: var(--planit-on-info);
     }
     .tone-success {
-      background: #dcfce7;
-      color: #166534;
+      background: var(--planit-success-container);
+      color: var(--planit-on-success);
     }
     .tone-warning {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--planit-warning-container);
+      color: var(--planit-on-warning);
     }
     .tone-danger {
-      background: #fee2e2;
-      color: #991b1b;
+      background: var(--planit-danger-container);
+      color: var(--planit-on-danger);
     }
   `,
 })

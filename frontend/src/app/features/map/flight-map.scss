@@ -19,7 +19,7 @@
 .map {
   height: calc(100vh - 220px);
   min-height: 360px;
-  background: #cfe3f2;
+  background: light-dark(#cfe3f2, #1b2b38);
 }
 
 .simulated,
@@ -36,15 +36,15 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--planit-warning-container);
+  color: var(--planit-on-warning);
   font: var(--mat-sys-label-large);
   box-shadow: var(--mat-sys-level2);
 }
 
 .simulated.real {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--planit-success-container);
+  color: var(--planit-on-success);
 }
 
 .overlay {
@@ -93,14 +93,14 @@
 }
 
 :host ::ng-deep .popup-delay {
-  color: #92400e;
+  color: var(--planit-on-warning);
 }
 
 :host ::ng-deep .plane.radar {
-  color: #15803d;
+  color: var(--planit-on-success);
 }
 
 :host ::ng-deep .popup-real {
-  color: #166534;
+  color: var(--planit-on-success);
   font-weight: 600;
 }

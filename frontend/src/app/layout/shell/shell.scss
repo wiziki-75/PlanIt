@@ -7,6 +7,15 @@
 .toolbar {
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
+}
+
+// Thème sombre : barre sombre plutôt qu'un grand aplat clair.
+:host-context([data-theme='dark']) .toolbar {
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
+
+.toolbar {
   position: relative;
   z-index: 2;
 

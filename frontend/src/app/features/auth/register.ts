@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
+import { ThemeToggle } from '../../shared/components/theme-toggle/theme-toggle';
 import { AuthError, AuthService } from '../../core/auth/auth.service';
 import { safeRedirect } from './login';
 
@@ -25,9 +26,10 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
+  imports: [ThemeToggle, ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
   styleUrl: './auth-page.scss',
   template: `
+    <app-theme-toggle class="corner" />
     <main class="card">
       <div class="brand"><mat-icon>connecting_airports</mat-icon> PlanIt</div>
       <h1>Créer un compte</h1>
