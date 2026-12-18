@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: planit-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/planit}
+    username: ${DB_USERNAME:planit}
+    password: ${DB_PASSWORD:planit}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # db/migration : schéma ; db/demo : jeu de données de démo chargé au démarrage.
+    # Pour démarrer sans données de démo : FLYWAY_LOCATIONS=classpath:db/migration
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Émetteur attendu dans les jetons (claim « iss ») : l'URL de Keycloak vue par le navigateur.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/planit}
+          # Clés publiques de Keycloak, vues par l'API. Sous Docker : http://keycloak:8180/...
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/planit/protocol/openid-connect/certs}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+planit:
+  # Une fois l'heure de départ passée, un vol part (DEPARTED) ou, au hasard, prend du retard (DELAYED,
+  # avec une nouvelle heure de départ), puis part à cette nouvelle heure.
+  flights:
+    auto-departure:
+      enabled: ${FLIGHTS_AUTO_DEPARTURE:true}
+      interval: 60s
+      delay-probability: 0.25
+      min-delay-minutes: 15
+      max-delay-minutes: 90
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  # Inscription : création des comptes par l'API d'administration de Keycloak (client planit-backend).
+  keycloak:
+    url: ${KEYCLOAK_URL:http://localhost:8180}
+    realm: planit
+    admin-client-id: planit-backend
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:planit-backend-dev-secret}
+
+  # Carte des vols : positions réelles lues sur OpenSky (gratuit, quota quotidien limité), retrouvées par numéro de vol.
+  radar:
+    enabled: ${RADAR_ENABLED:true}
+    opensky-url: ${OPENSKY_URL:https://opensky-network.org/api}
+    cache-seconds: ${RADAR_CACHE_SECONDS:120}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    # Bouton « Authorize » : connexion Keycloak avec le client planit-swagger (PKCE)
+    oauth:
+      client-id: planit-swagger
+      use-pkce-with-authorization-code-grant: true
+      scopes: openid
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

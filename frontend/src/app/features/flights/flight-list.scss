@@ -1,0 +1,38 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reset {
+  align-self: center;
+  margin-bottom: 20px;
+}
+
+// Un vol annulé reste visible, mais en retrait.
+tr.cancelled td {
+  opacity: 0.6;
+}
+
+.count {
+  margin-top: 8px;
+}
+
+.warning {
+  color: var(--mat-sys-error);
+}
+
+.actions-cell {
+  text-align: right;
+  width: 56px;
+}
+
+// Le numéro de vol ouvre son détail.
+.flight-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

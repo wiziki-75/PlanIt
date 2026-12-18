@@ -1,0 +1,147 @@
+<a mat-button routerLink="/aircraft" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  Retour à la flotte
+</a>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed() || !aircraft()) {
+  <app-empty-state icon="cloud_off" message="La fiche de cet avion n'a pas pu être chargée.">
+    <button mat-button (click)="reload()">Réessayer</button>
+  </app-empty-state>
+} @else {
+  @let a = aircraft()!;
+  <app-page-header [title]="a.registration" [subtitle]="a.manufacturer + ' ' + a.model">
+    <button mat-stroked-button (click)="edit(a)">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+    @if (a.active) {
+      <button mat-stroked-button (click)="deactivate(a)">
+        <mat-icon>block</mat-icon>
+        Désactiver
+      </button>
+    } @else {
+      <button mat-flat-button (click)="reactivate(a)">
+        <mat-icon>replay</mat-icon>
+        Réactiver
+      </button>
+    }
+  </app-page-header>
+
+  @if (!a.active) {
+    <p class="banner">
+      <mat-icon>info</mat-icon>
+      Cet avion est désactivé : il ne fait plus partie de la flotte, mais son historique reste consultable.
+    </p>
+  }
+
+  <section class="card">
+    <h2>Caractéristiques</h2>
+    <dl class="facts">
+      <div>
+        <dt>Disponibilité</dt>
+        <dd>
+          <app-status-badge [label]="aircraftStatus[a.status].label" [tone]="aircraftStatus[a.status].tone" />
+        </dd>
+      </div>
+      <div>
+        <dt>Type</dt>
+        <dd>{{ a.manufacturer }} {{ a.model }}</dd>
+      </div>
+      <div>
+        <dt>Capacité</dt>
+        <dd>{{ a.seatCapacity }} places</dd>
+      </div>
+      <div>
+        <dt>Autonomie</dt>
+        <dd>
+          @if (type()?.rangeKm) {
+            {{ type()!.rangeKm | number }} km
+          } @else {
+            <span class="muted">Non renseignée</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Heures de vol</dt>
+        <dd>{{ a.flightHours | number: '1.0-1' }} h</dd>
+      </div>
+      <div>
+        <dt>Mise en service</dt>
+        <dd>{{ a.inServiceDate ? (a.inServiceDate | date: 'longDate') : '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Prochains vols</h2>
+    @if (upcoming().length === 0) {
+      <p class="muted">Aucun vol à venir pour cet avion.</p>
+    } @else {
+      <ul class="rows">
+        @for (f of upcoming(); track f.id) {
+          <li>
+            <strong>{{ f.flightNumber }}</strong>
+            <span>{{ f.departureAirport.iataCode }} → {{ f.arrivalAirport.iataCode }}</span>
+            <span class="muted">{{ f.scheduledDeparture | date: 'EEE d MMM, HH:mm' }}</span>
+            <app-status-badge [label]="flightStatus[f.status].label" [tone]="flightStatus[f.status].tone" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h2>Maintenances</h2>
+      <div class="section-actions">
+        <button mat-stroked-button (click)="planMaintenance(a, 'A_CHECK')" [disabled]="!a.active">
+          <mat-icon>event</mat-icon>
+          Planifier une visite
+        </button>
+        <button mat-stroked-button (click)="planMaintenance(a, 'REPAIR')" [disabled]="!a.active">
+          <mat-icon>build</mat-icon>
+          Déclarer une panne
+        </button>
+      </div>
+    </div>
+    @if (maintenances().length === 0) {
+      <p class="muted">Aucune maintenance enregistrée.</p>
+    } @else {
+      <ul class="rows">
+        @for (m of maintenances(); track m.id) {
+          <li>
+            <strong>{{ maintenanceType[m.type] }}</strong>
+            <span class="muted">
+              du {{ m.startAt | date: 'd MMM y, HH:mm' }} au {{ m.endAt | date: 'd MMM y, HH:mm' }}
+            </span>
+            <span>{{ m.description }}</span>
+            <app-status-badge
+              [label]="maintenanceStatus[m.status].label"
+              [tone]="maintenanceStatus[m.status].tone"
+            />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Derniers vols effectués</h2>
+    @if (past().length === 0) {
+      <p class="muted">Aucun vol passé.</p>
+    } @else {
+      <ul class="rows">
+        @for (f of past(); track f.id) {
+          <li>
+            <strong>{{ f.flightNumber }}</strong>
+            <span>{{ f.departureAirport.iataCode }} → {{ f.arrivalAirport.iataCode }}</span>
+            <span class="muted">{{ f.scheduledDeparture | date: 'EEE d MMM y, HH:mm' }}</span>
+            <app-status-badge [label]="flightStatus[f.status].label" [tone]="flightStatus[f.status].tone" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

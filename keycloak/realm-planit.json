@@ -1,0 +1,103 @@
+{
+  "realm": "planit",
+  "enabled": true,
+  "displayName": "PlanIt",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "registrationAllowed": false,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 36000,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Administrateur de PlanIt" },
+      { "name": "planner", "description": "Planificateur des vols et des équipages" },
+      { "name": "pilot", "description": "Pilote : consulte son planning" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "planit-frontend",
+      "name": "PlanIt - application web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
+    },
+    {
+      "clientId": "planit-swagger",
+      "name": "PlanIt - Swagger UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8080/swagger-ui/oauth2-redirect.html"],
+      "webOrigins": ["http://localhost:8080"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "planit-backend",
+      "name": "PlanIt - API (inscription des utilisateurs)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "planit-backend-dev-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "defaultClientScopes": ["basic", "roles", "profile", "email", "web-origins", "acr", "kc-admin-api"]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-planit-backend",
+      "enabled": true,
+      "serviceAccountClientId": "planit-backend",
+      "clientRoles": { "realm-management": ["manage-users", "view-users"] }
+    },
+    {
+      "username": "admin.demo",
+      "email": "admin@planit.demo",
+      "firstName": "Admin",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["admin"]
+    },
+    {
+      "username": "planner.demo",
+      "email": "planner@planit.demo",
+      "firstName": "Planner",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "planner", "temporary": false }],
+      "realmRoles": ["planner"]
+    },
+    {
+      "username": "claire.martin",
+      "email": "claire.martin@planit.demo",
+      "firstName": "Claire",
+      "lastName": "Martin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "pilot", "temporary": false }],
+      "realmRoles": ["pilot"]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# IDE et système
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement locales
+.env
+.env.local

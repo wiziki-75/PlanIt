@@ -1,0 +1,127 @@
+<app-page-header title="Mon espace" [subtitle]="firstName() ? 'Bonjour ' + firstName() + ' !' : ''">
+  <a mat-stroked-button routerLink="/my-planning">
+    <mat-icon>calendar_month</mat-icon>
+    Mon planning
+  </a>
+  <a mat-stroked-button routerLink="/requests">
+    <mat-icon>inbox</mat-icon>
+    Mes demandes
+  </a>
+</app-page-header>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed()) {
+  <app-empty-state icon="error_outline" message="Impossible de charger votre tableau de bord." />
+} @else if (noPilotProfile()) {
+  <app-empty-state icon="badge" message="Votre compte n'est pas encore relié à une fiche pilote. Contactez un administrateur." />
+} @else {
+  @if (alerts().length) {
+    <section class="alerts" aria-label="Alertes">
+      @for (alert of alerts(); track alert.message) {
+        <div class="alert" [class]="'alert tone-' + alert.tone" role="status">
+          <mat-icon>{{ alert.icon }}</mat-icon>
+          <span class="alert-message">{{ alert.message }}</span>
+          @if (alert.flightId) {
+            <a mat-button [routerLink]="['/flights', alert.flightId]">Voir le vol</a>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <section class="card next-flight" aria-labelledby="next-flight-title">
+    <h2 id="next-flight-title">{{ next()?.inFlight ? 'Vol en cours' : 'Prochain vol' }}</h2>
+    @if (next(); as next) {
+      <div class="flight-head">
+        <a class="flight-number" [routerLink]="['/flights', next.flight.id]">{{ next.flight.flightNumber }}</a>
+        @if (next.inFlight) {
+          <app-status-badge label="En vol" tone="info" />
+        } @else {
+          <app-status-badge [label]="next.status.label" [tone]="next.status.tone" />
+        }
+        @if (next.delay) {
+          <span class="delay">{{ next.delay }}</span>
+        }
+      </div>
+
+      <div class="route">
+        <div class="stop">
+          <span class="iata">{{ next.flight.departureAirport.iataCode }}</span>
+          <span class="city">{{ next.flight.departureAirport.city }}</span>
+          <span class="time">
+            {{ next.flight.scheduledDeparture | airportTime: next.flight.departureAirport.timezone }}
+          </span>
+          @if (next.delay) {
+            <span class="estimated">
+              Estimé {{ next.flight.estimatedDeparture | airportTime: next.flight.departureAirport.timezone : 'time' }}
+            </span>
+          }
+        </div>
+        <div class="leg">
+          <mat-icon>flight</mat-icon>
+          @if (next.duration) {
+            <span>{{ next.duration }}</span>
+          }
+        </div>
+        <div class="stop arrival">
+          <span class="iata">{{ next.flight.arrivalAirport.iataCode }}</span>
+          <span class="city">{{ next.flight.arrivalAirport.city }}</span>
+          <span class="time">
+            {{ next.flight.scheduledArrival | airportTime: next.flight.arrivalAirport.timezone }}
+          </span>
+          @if (next.delay) {
+            <span class="estimated">
+              Estimé {{ next.flight.estimatedArrival | airportTime: next.flight.arrivalAirport.timezone : 'time' }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <dl class="details">
+        <div>
+          <dt>Avion</dt>
+          <dd>
+            @if (next.flight.aircraft; as aircraft) {
+              {{ aircraft.registration }} · {{ aircraft.model }}
+            } @else {
+              <span class="muted">Pas encore affecté</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Votre rôle</dt>
+          <dd>{{ next.myRole }}</dd>
+        </div>
+        <div>
+          <dt>{{ next.mateRole }}</dt>
+          <dd>
+            @if (next.mate; as mate) {
+              {{ mate.fullName }}
+            } @else {
+              <span class="muted">Pas encore affecté</span>
+            }
+          </dd>
+        </div>
+      </dl>
+      <div class="card-actions">
+        <a mat-stroked-button [routerLink]="['/flights', next.flight.id]">
+          Détail du vol
+          <mat-icon iconPositionEnd>chevron_right</mat-icon>
+        </a>
+      </div>
+    } @else {
+      <app-empty-state icon="event_available" message="Aucun vol n'est prévu pour vous pour le moment." />
+    }
+  </section>
+
+  <section class="hours" aria-label="Heures de vol">
+    @for (tile of hours(); track tile.label) {
+      <div class="card tile">
+        <span class="tile-label">{{ tile.label }}</span>
+        <span class="tile-value">{{ tile.value }}</span>
+        <span class="tile-detail">{{ tile.detail }}</span>
+      </div>
+    }
+  </section>
+}

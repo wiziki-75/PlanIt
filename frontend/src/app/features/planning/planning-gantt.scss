@@ -1,0 +1,285 @@
+$side: 150px; // identique à HEADER_WIDTH dans planning-gantt.ts
+$lane: 56px;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.scroller {
+  overflow: auto;
+  max-height: calc(100vh - 190px);
+  min-height: 320px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--mat-sys-level1);
+}
+
+.head,
+.row {
+  display: flex;
+  width: max-content;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 36px;
+  background: var(--mat-sys-surface-container);
+}
+
+.side {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: $side;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: inherit;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.track {
+  position: relative;
+}
+
+.tick {
+  position: absolute;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  line-height: 36px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.day {
+  cursor: pointer;
+
+  &.current {
+    color: var(--mat-sys-primary);
+    font-weight: 700;
+    box-shadow: inset 0 -3px var(--mat-sys-primary);
+  }
+}
+
+.body {
+  position: relative;
+}
+
+.lines {
+  position: absolute;
+  inset: 0 auto 0 $side;
+  z-index: 1;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    height: 100%;
+    border-left: 1px solid var(--mat-sys-outline-variant);
+    opacity: 0.5;
+  }
+
+  .now {
+    border-left: 2px solid var(--mat-sys-primary);
+    opacity: 1;
+  }
+}
+
+.row {
+  height: calc(var(--lanes) * #{$lane} + 8px);
+  background: var(--mat-sys-surface-container-lowest);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.unassigned {
+  background: var(--mat-sys-surface-container-low);
+  border-bottom-width: 3px;
+}
+
+.refused .track {
+  opacity: 0.45;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--planit-on-success);
+
+  mat-icon {
+    flex: none;
+  }
+
+  .refused & {
+    color: var(--mat-sys-error);
+  }
+}
+
+.none {
+  position: absolute;
+  left: 12px;
+  z-index: 2;
+  padding: 0 4px;
+  background: var(--mat-sys-surface-container-low);
+  line-height: $lane + 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// La couleur du statut est portée par la barre et le fond ; le texte garde la couleur normale.
+.block {
+  --tone: #257de0;
+
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--lane) * #{$lane} + 6px);
+  box-sizing: border-box;
+  height: $lane - 4px;
+  padding: 7px 5px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--mat-sys-surface));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--mat-sys-surface));
+  color: var(--mat-sys-on-surface);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  mat-icon {
+    margin-right: 2px;
+    vertical-align: -2px;
+  }
+
+  &:focus-visible,
+  &.selected {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 1px;
+  }
+}
+
+.title {
+  font-weight: 600;
+}
+
+// Durée exacte du vol : le bloc, lui, peut être élargi pour rester lisible.
+.bar {
+  position: absolute;
+  top: 0;
+  height: 5px;
+  background: var(--tone);
+}
+
+.late {
+  background: repeating-linear-gradient(90deg, var(--tone) 0 3px, transparent 3px 6px);
+}
+
+.boarding {
+  --tone: #6a4ce2;
+}
+
+.delayed {
+  --tone: #f2a600;
+}
+
+.departed {
+  --tone: #00b894;
+}
+
+.arrived {
+  --tone: #008a17;
+}
+
+.maintenance {
+  --tone: #f47230;
+
+  cursor: default;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 20%, var(--mat-sys-surface)) 0 6px,
+    color-mix(in srgb, var(--tone) 8%, var(--mat-sys-surface)) 6px 12px
+  );
+}
+
+.maintenance-planned {
+  --tone: #5f7f95;
+}
+
+.maintenance-completed {
+  --tone: #008a17;
+}
+
+.cancelled,
+.maintenance-cancelled {
+  --tone: #8a8a8a;
+
+  border-style: dashed;
+
+  .title {
+    text-decoration: line-through;
+  }
+}
+
+.conflict {
+  padding: 6px 4px 0;
+  border: 2px solid #dc3c3d;
+}
+
+.warning {
+  padding: 6px 4px 0;
+  border: 2px solid var(--planit-on-warning);
+}
+
+.reason {
+  color: var(--planit-on-danger);
+  font-weight: 600;
+
+  .warning & {
+    color: var(--planit-on-warning);
+  }
+}
+
+.dimmed {
+  opacity: 0.3;
+}
+
+.empty {
+  margin: 0;
+  padding: 24px;
+}
+
+.movable {
+  cursor: grab;
+}
+
+.lifted {
+  opacity: 0.4;
+}
+
+// Place du vol sur la rangée survolée : l'horaire ne change pas, seul l'avion change.
+.ghost {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  box-sizing: border-box;
+  height: $lane - 4px;
+  border: 2px dashed var(--mat-sys-primary);
+  border-radius: 4px;
+  pointer-events: none;
+}

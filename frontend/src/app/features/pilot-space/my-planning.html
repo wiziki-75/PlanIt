@@ -1,0 +1,111 @@
+<app-page-header title="Mon planning" [subtitle]="title()" />
+
+<div class="toolbar">
+  <button mat-stroked-button (click)="today()">Aujourd'hui</button>
+  <button
+    mat-icon-button
+    [attr.aria-label]="view() === 'week' ? 'Semaine précédente' : 'Mois précédent'"
+    (click)="shift(-1)"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    [attr.aria-label]="view() === 'week' ? 'Semaine suivante' : 'Mois suivant'"
+    (click)="shift(1)"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+
+  <mat-button-toggle-group
+    aria-label="Période affichée"
+    hideSingleSelectionIndicator
+    [value]="view()"
+    (change)="view.set($event.value)"
+  >
+    <mat-button-toggle value="week">Semaine</mat-button-toggle>
+    <mat-button-toggle value="month">Mois</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (loading()) {
+  <div class="loading"><mat-spinner diameter="40" /></div>
+} @else if (failed()) {
+  <app-empty-state icon="cloud_off" message="Votre planning n'a pas pu être chargé." />
+} @else {
+  <p class="summary">{{ summary() }}</p>
+
+  @if (view() === 'week') {
+    <ol class="week">
+      @for (d of days(); track d.day) {
+        <li class="day" [class.today]="d.today" [class.weekend]="d.weekend">
+          <h2 class="day-title">
+            {{ d.title }}
+            @if (d.today) {
+              <span class="today-chip">Aujourd'hui</span>
+            }
+          </h2>
+          @if (d.absence; as absence) {
+            <p class="absence" [class.pending]="absence.pending">
+              <mat-icon>event_busy</mat-icon>
+              {{ absence.label }}
+            </p>
+          }
+          @for (f of d.flights; track f.id) {
+            <a class="flight" [routerLink]="['/flights', f.id]" [class.cancelled]="f.status === 'CANCELLED'">
+              <span class="times">
+                {{ f.scheduledDeparture | airportTime: f.departureAirport.timezone : 'time' }} –
+                {{ f.scheduledArrival | airportTime: f.arrivalAirport.timezone : 'time' }}
+              </span>
+              <span class="number">{{ f.flightNumber }}</span>
+              <span class="route">{{ f.departureAirport.iataCode }} → {{ f.arrivalAirport.iataCode }}</span>
+              <app-status-badge [label]="flightStatus[f.status].label" [tone]="flightStatus[f.status].tone" />
+            </a>
+          } @empty {
+            @if (!d.absence) {
+              <p class="muted no-flight">Aucun vol</p>
+            }
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="month">
+      <div class="weekdays" aria-hidden="true">
+        @for (w of weekdays; track w) {
+          <span>{{ w }}</span>
+        }
+      </div>
+      <div class="cells">
+        @for (d of days(); track d.day) {
+          <button
+            type="button"
+            class="cell"
+            [class.outside]="!d.inPeriod"
+            [class.today]="d.today"
+            [class.absent]="!!d.absence"
+            [class.pending]="d.absence?.pending"
+            [attr.aria-label]="d.title + (d.flights.length ? ', ' + d.flights.length + ' vol(s)' : '') + (d.absence ? ', ' + d.absence.label : '')"
+            (click)="openWeek(d.day)"
+          >
+            <span class="date">{{ d.date }}</span>
+            @if (d.absence; as absence) {
+              <span class="cell-absence">{{ absence.label }}</span>
+            }
+            @for (f of d.flights; track f.id) {
+              <span class="cell-flight" [class.cancelled]="f.status === 'CANCELLED'">
+                {{ f.scheduledDeparture | airportTime: f.departureAirport.timezone : 'time' }} {{ f.flightNumber }}
+              </span>
+            }
+            @if (d.flights.length) {
+              <span class="cell-count">{{ d.flights.length }}</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+    <p class="muted hint">Choisissez un jour pour voir le détail de sa semaine.</p>
+  }
+
+  <p class="muted legend">Horaires à l'heure locale des aéroports.</p>
+}
