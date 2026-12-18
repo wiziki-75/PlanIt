@@ -17,6 +17,8 @@ export interface Airport {
   longitude: number | null;
 }
 
+export type AirportRequest = Omit<Airport, 'id'>;
+
 export interface Aircraft {
   id: number;
   registration: string;

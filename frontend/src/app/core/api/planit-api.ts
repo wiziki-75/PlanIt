@@ -7,6 +7,7 @@ import {
   AircraftRequest,
   AircraftType,
   Airport,
+  AirportRequest,
   CrewRequest,
   CrewRequestInput,
   CrewRequestStatus,
@@ -164,6 +165,11 @@ export class PlanitApi {
 
   airports(): Observable<Airport[]> {
     return this.http.get<Airport[]>(`${this.baseUrl}/airports`);
+  }
+
+  /** Le formulaire affiche lui-même l'erreur (ex. code IATA déjà utilisé). */
+  createAirport(request: AirportRequest): Observable<Airport> {
+    return this.http.post<Airport>(`${this.baseUrl}/airports`, request, { context: formContext() });
   }
 
   /** Positions réelles (radar) des vols en cours. L'erreur est ignorée par l'appelant : la carte simule alors. */

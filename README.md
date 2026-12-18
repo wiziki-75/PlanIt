@@ -164,7 +164,7 @@ Commits : **simples et propres**.
 
 Il est chargé automatiquement au démarrage de l'API par Flyway ([R__demo_data.sql](backend/src/main/resources/db/demo/R__demo_data.sql)). Il contient :
 
-- 9 aéroports ;
+- 41 aéroports (France, Europe, Afrique du Nord, Amériques, outre-mer…) ;
 - 6 avions ;
 - 7 pilotes ;
 - 9 vols, répartis sur aujourd'hui et les 2 jours suivants (date du premier démarrage).

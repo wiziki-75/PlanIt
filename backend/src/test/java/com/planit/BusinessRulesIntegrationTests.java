@@ -297,12 +297,12 @@ class BusinessRulesIntegrationTests {
         mockMvc.perform(get("/api/aircraft-types/" + typeId)).andExpect(status().isNotFound());
 
         send(post("/api/airports"), """
-                {"iataCode": "BOD", "name": "Aéroport de Bordeaux-Mérignac", "city": "Bordeaux",
+                {"iataCode": "BES", "name": "Aéroport Brest Bretagne", "city": "Brest",
                  "country": "France", "timezone": "Mars/Olympus"}""")
                 .andExpect(status().isUnprocessableContent());
         send(post("/api/airports"), """
-                {"iataCode": "BOD", "name": "Aéroport de Bordeaux-Mérignac", "city": "Bordeaux",
-                 "country": "France", "timezone": "Europe/Paris", "latitude": 44.828333, "longitude": -0.715556}""")
+                {"iataCode": "BES", "name": "Aéroport Brest Bretagne", "city": "Brest",
+                 "country": "France", "timezone": "Europe/Paris", "latitude": 48.447911, "longitude": -4.418539}""")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.timezone", is("Europe/Paris")));
     }
