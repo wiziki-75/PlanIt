@@ -50,7 +50,7 @@ export interface ConfirmDialogData {
       align-items: flex-start;
     }
     .warning {
-      color: #92400e;
+      color: var(--planit-on-warning);
     }
   `,
 })

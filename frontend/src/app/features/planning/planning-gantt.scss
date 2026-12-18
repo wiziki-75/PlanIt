@@ -114,7 +114,7 @@ $lane: 56px;
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #166534;
+  color: var(--planit-on-success);
 
   mat-icon {
     flex: none;
@@ -148,9 +148,9 @@ $lane: 56px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, white);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--mat-sys-surface));
   border-radius: 4px;
-  background: color-mix(in srgb, var(--tone) 12%, white);
+  background: color-mix(in srgb, var(--tone) 12%, var(--mat-sys-surface));
   color: var(--mat-sys-on-surface);
   font-size: 11px;
   line-height: 14px;
@@ -212,8 +212,8 @@ $lane: 56px;
   cursor: default;
   background: repeating-linear-gradient(
     135deg,
-    color-mix(in srgb, var(--tone) 20%, white) 0 6px,
-    color-mix(in srgb, var(--tone) 8%, white) 6px 12px
+    color-mix(in srgb, var(--tone) 20%, var(--mat-sys-surface)) 0 6px,
+    color-mix(in srgb, var(--tone) 8%, var(--mat-sys-surface)) 6px 12px
   );
 }
 
@@ -243,15 +243,15 @@ $lane: 56px;
 
 .warning {
   padding: 6px 4px 0;
-  border: 2px solid #b45309;
+  border: 2px solid var(--planit-on-warning);
 }
 
 .reason {
-  color: #991b1b;
+  color: var(--planit-on-danger);
   font-weight: 600;
 
   .warning & {
-    color: #7c3f00;
+    color: var(--planit-on-warning);
   }
 }
 

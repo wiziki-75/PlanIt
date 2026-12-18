@@ -62,13 +62,13 @@
   border-radius: 8px;
 
   &.warning {
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--planit-warning-container);
+    color: var(--planit-on-warning);
   }
 
   &.danger {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--planit-danger-container);
+    color: var(--planit-on-danger);
   }
 }
 

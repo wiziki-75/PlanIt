@@ -11,6 +11,8 @@
 
   <span class="spacer"></span>
 
+  <app-theme-toggle />
+
   @if (auth.authenticated()) {
     <button mat-button class="user" [matMenuTriggerFor]="userMenu" aria-label="Menu du compte">
       <mat-icon>account_circle</mat-icon>

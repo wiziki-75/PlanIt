@@ -88,12 +88,12 @@
   margin: 0 0 6px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--planit-violet-container);
+  color: var(--planit-on-violet);
   font: var(--mat-sys-label-large);
 
   &.pending {
-    background: repeating-linear-gradient(-45deg, #f5f3ff, #f5f3ff 6px, #ede9fe 6px, #ede9fe 12px);
+    background: repeating-linear-gradient(-45deg, var(--planit-violet-container-low), var(--planit-violet-container-low) 6px, var(--planit-violet-container) 6px, var(--planit-violet-container) 12px);
   }
 
   mat-icon {
@@ -192,11 +192,11 @@
   }
 
   &.absent {
-    background: #ede9fe;
+    background: var(--planit-violet-container);
   }
 
   &.absent.pending {
-    background: repeating-linear-gradient(-45deg, #f5f3ff, #f5f3ff 6px, #ede9fe 6px, #ede9fe 12px);
+    background: repeating-linear-gradient(-45deg, var(--planit-violet-container-low), var(--planit-violet-container-low) 6px, var(--planit-violet-container) 6px, var(--planit-violet-container) 12px);
   }
 
   &.today .date {
@@ -215,7 +215,7 @@
 }
 
 .cell-absence {
-  color: #5b21b6;
+  color: var(--planit-on-violet);
   font: var(--mat-sys-label-small);
 }
 
@@ -225,8 +225,8 @@
   text-overflow: ellipsis;
   padding: 1px 4px;
   border-radius: 4px;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--planit-info-container);
+  color: var(--planit-on-info);
   font: var(--mat-sys-label-small);
 
   &.cancelled {
@@ -263,8 +263,8 @@
     display: block;
     min-width: 20px;
     border-radius: 999px;
-    background: #1e40af;
-    color: #fff;
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
     text-align: center;
     font: var(--mat-sys-label-small);
   }

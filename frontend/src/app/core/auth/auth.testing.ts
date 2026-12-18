@@ -10,6 +10,7 @@ export function fakeAuthService(options: { roles?: AppRole[]; authenticated?: bo
     authenticated,
     roles,
     hasAppRole: computed(() => roles().length > 0),
+    userId: signal(authenticated() ? 'planner-id' : ''),
     username: signal('planner.demo'),
     email: signal('planner@planit.demo'),
     fullName: signal('Planner Demo'),
